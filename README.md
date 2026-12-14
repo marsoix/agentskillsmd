@@ -1,4 +1,4 @@
-# agentskills.md
+# AgentSkillsmd.Online
 
 A compact directory of real Agent Skills and `SKILL.md` files for **OpenCode**, **Claude Code**, **Codex** and **Cursor**.
 

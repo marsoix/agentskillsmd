@@ -4,7 +4,7 @@ import SkillRow from "../../components/SkillRow.astro";
 import Icon from "../../components/Icon.astro";
 import { CATEGORIES, type Category } from "../../lib/categories";
 import { getSkillsByCategory, type Skill } from "../../lib/skills";
-import { SITE_URL } from "../../lib/seo";
+import { SITE_NAME, SITE_URL } from "../../lib/seo";
 
 interface Props {
   category: Category;
@@ -30,7 +30,7 @@ const jsonLd = [
     name: `${category.name} Agent Skills`,
     description: category.description,
     url: `${SITE_URL}/category/${category.slug}/`,
-    isPartOf: { "@type": "WebSite", name: "agentskills.md", url: `${SITE_URL}/` },
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${SITE_URL}/` },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: skills.length,

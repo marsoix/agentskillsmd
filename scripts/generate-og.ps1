@@ -44,11 +44,11 @@ $g.DrawRectangle($line, 40, 40, 1120, 550)
 # logo mark
 $g.FillRectangle((New-Brush "#121510"), 72, 72, 46, 46)
 $g.DrawRectangle($line, 72, 72, 46, 46)
-$markFont = [System.Drawing.Font]::new("Consolas", 20, [System.Drawing.FontStyle]::Bold)
-$g.DrawString("S", $markFont, $green, 82, 78)
-$g.DrawString(".", $markFont, $white, 96, 78)
+$markFont = [System.Drawing.Font]::new("Consolas", 18, [System.Drawing.FontStyle]::Bold)
+$g.DrawString("AS", $markFont, $green, 78, 80)
+$g.DrawString(".", $markFont, $white, 100, 80)
 $brandFont = [System.Drawing.Font]::new("Consolas", 15, [System.Drawing.FontStyle]::Regular)
-$g.DrawString("AGENTSKILLS.MD", $brandFont, $muted, 132, 86)
+$g.DrawString("AGENTSKILLSMD.ONLINE", $brandFont, $muted, 132, 86)
 
 # title
 $titleFont = [System.Drawing.Font]::new("Segoe UI", 62, [System.Drawing.FontStyle]::Bold)

@@ -4,13 +4,13 @@ import SkillRow from "../components/SkillRow.astro";
 import Icon from "../components/Icon.astro";
 import { AGENTS, allSkills, categoryCount, lastUpdated, repoCount } from "../lib/skills";
 import { CATEGORIES } from "../lib/categories";
-import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../lib/seo";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/seo";
 
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "agentskills.md",
+    name: SITE_NAME,
     alternateName: SITE_TITLE,
     url: `${SITE_URL}/`,
     description: SITE_DESCRIPTION,

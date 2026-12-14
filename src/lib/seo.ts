@@ -1,5 +1,5 @@
 export const SITE_URL = "https://agentskillsmd.online";
-export const SITE_NAME = "agentskills.md";
+export const SITE_NAME = "AgentSkillsmd.Online";
 export const SITE_TITLE = "Agent Skills & SKILL.md Directory";
 export const SITE_DESCRIPTION =
   "A compact directory of real Agent Skills: copy SKILL.md files for OpenCode, Claude Code, Codex and Cursor. Browse by category, save favorites and view the full markdown.";
