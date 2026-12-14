@@ -1,0 +1,100 @@
+---
+import Icon from "./Icon.astro";
+import { getCategoryByName } from "../lib/categories";
+import { agentShort, categorySlug, formatDate, formatStars, type Skill } from "../lib/skills";
+
+interface Props {
+  skill: Skill;
+}
+
+const { skill } = Astro.props;
+const category = getCategoryByName(skill.category);
+const search = [skill.name, skill.description, skill.repo, skill.category, skill.tags.join(" "), skill.agents.join(" ")]
+  .join(" ")
+  .toLowerCase();
+---
+
+<article
+  class="group/row grid gap-3 border-b border-line px-2 py-4 transition-colors last:border-b-0 hover:bg-surface-2/60 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:gap-x-5 sm:px-3 lg:grid-cols-[10.5rem_minmax(0,1fr)_auto] lg:items-center"
+  data-skill-row
+  data-slug={skill.slug}
+  data-search={search}
+  data-agents={skill.agents.join("|")}
+  data-category={categorySlug(skill.category)}
+>
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:flex-col sm:items-start sm:gap-y-1.5">
+    <a
+      href={`/category/${categorySlug(skill.category)}/`}
+      class={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide transition-opacity hover:opacity-75 ${category?.badgeClass ?? "border-line bg-surface-2 text-muted"}`}
+    >
+      <span class={`size-1.5 rounded-full ${category?.dotClass ?? "bg-muted"}`} aria-hidden="true"></span>
+      {skill.category}
+    </a>
+    <div class="flex items-center gap-1.5 font-mono text-[11px] text-muted">
+      <span class="inline-flex items-center gap-1" title={`${skill.stars.toLocaleString("en")} GitHub stars`}>
+        <Icon name="star" size={11} class="text-amber-500" />
+        {formatStars(skill.stars)}
+      </span>
+      <span class="text-line-strong" aria-hidden="true">/</span>
+      <span class="flex items-center gap-1" title={`Compatible with ${skill.agents.join(", ")}`}>
+        {skill.agents.map((agent) => (
+          <span class="rounded border border-line bg-surface px-1 py-px text-[9px] leading-none text-muted">
+            {agentShort(agent)}
+          </span>
+        ))}
+      </span>
+    </div>
+  </div>
+
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+      <h2 class="text-[15px] font-semibold leading-tight tracking-[-0.01em]">
+        <a href={`/skill/${skill.slug}/`} class="transition-colors hover:text-accent">{skill.name}</a>
+      </h2>
+      <a
+        href={skill.repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-accent"
+      >
+        {skill.repo}<Icon name="external" size={10} />
+      </a>
+    </div>
+    <p class="mt-1 line-clamp-2 max-w-3xl text-[13px] leading-snug text-muted">{skill.description}</p>
+    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+      {skill.tags.slice(0, 4).map((tag) => (
+        <span class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">#{tag}</span>
+      ))}
+      <span class="ml-auto hidden font-mono text-[10px] text-muted sm:inline">
+        updated {formatDate(skill.updatedAt)}
+      </span>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-1.5 sm:col-span-2 lg:col-span-1 lg:justify-end">
+    <button
+      type="button"
+      data-copy={skill.slug}
+      class="group/copy inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 font-mono text-[11px] text-ink transition-colors hover:border-accent hover:bg-accent-soft"
+    >
+      <Icon name="copy" size={12} class="group-data-[copied=true]/copy:hidden" />
+      <Icon name="check" size={12} class="hidden text-accent group-data-[copied=true]/copy:block" />
+      <span data-copy-label>Copy SKILL.md</span>
+    </button>
+    <a
+      href={`/skill/${skill.slug}/`}
+      class="inline-flex h-8 items-center gap-1 rounded-md bg-ink px-2.5 font-mono text-[11px] text-bg transition-opacity hover:opacity-80"
+    >
+      View<Icon name="arrowRight" size={11} />
+    </a>
+    <button
+      type="button"
+      data-save={skill.slug}
+      aria-pressed="false"
+      aria-label={`Save ${skill.name} to favorites`}
+      class="inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+    >
+      <Icon name="bookmark" size={13} />
+    </button>
+  </div>
+</article>

@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { SITE_URL } from "../lib/seo";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Privacy",
+    url: `${SITE_URL}/privacy/`,
+    description: "How agentskills.md handles your data: localStorage only, no accounts, no tracking.",
+    isPartOf: { "@type": "WebSite", name: "agentskills.md", url: `${SITE_URL}/` },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Directory", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Privacy", item: `${SITE_URL}/privacy/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Privacy"
+  description="How agentskills.md handles your data: localStorage only, no accounts, no tracking."
+  jsonLd={jsonLd}
+>
+  <div class="border-b border-line">
+    <div class="container-page flex items-center gap-1.5 py-2.5 font-mono text-[11px] text-muted">
+      <a href="/" class="transition-colors hover:text-accent">Directory</a>
+      <span aria-hidden="true">/</span><span class="text-ink">Privacy</span>
+    </div>
+  </div>
+
+  <article class="container-page max-w-3xl py-8">
+    <p class="mono-label text-accent">Privacy</p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Local state, nothing else.</h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-muted">
+      agentskills.md is a static website. It has no accounts, no analytics, no advertising and no server-side
+      application that could store your data.
+    </p>
+
+    <h2 class="mt-8 text-xl font-semibold tracking-tight">What is stored in your browser</h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted">
+      Three values are kept in <code class="font-mono text-[0.85em]">localStorage</code> so the interface
+      remembers your choices. They never leave your device:
+    </p>
+    <ul class="mt-2 space-y-1.5 font-mono text-[12px] text-muted">
+      <li><span class="text-ink">askillsmd:theme</span> · light or dark</li>
+      <li><span class="text-ink">askillsmd:filters</span> · search, agent, category and saved filter</li>
+      <li><span class="text-ink">askillsmd:favorites</span> · the slugs you bookmarked</li>
+    </ul>
+    <p class="mt-2 text-sm leading-relaxed text-muted">
+      Clear them at any time from your browser's site settings, or use the reset button in the directory.
+    </p>
+
+    <h2 class="mt-8 text-xl font-semibold tracking-tight">Cookies and third parties</h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted">
+      This site sets no cookies. It is hosted on Cloudflare Pages, which may process standard request logs
+      (IP address, user agent, requested URL) under
+      <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">Cloudflare's privacy policy</a>.
+      Links to GitHub open a third-party site with its own policy.
+    </p>
+
+    <h2 class="mt-8 text-xl font-semibold tracking-tight">Contact</h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted">
+      Questions, corrections or removal requests can be opened in the
+      <a href="https://github.com/marsoix/agentskillsmd/issues" target="_blank" rel="noopener noreferrer" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">public issue tracker</a>.
+    </p>
+
+    <a href="/" class="mt-8 inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 font-mono text-[12px] text-ink transition-colors hover:border-accent hover:bg-accent-soft">
+      <Icon name="arrowRight" size={12} class="rotate-180" /> Back to the directory
+    </a>
+  </article>
+</BaseLayout>

@@ -1,0 +1,63 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+  <div class="container-page flex h-14 items-center justify-between gap-4">
+    <a href="/" class="group flex min-w-0 items-center gap-2.5">
+      <span
+        class="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-surface font-mono text-[13px] font-bold text-accent transition-colors group-hover:border-accent"
+        aria-hidden="true"
+      >
+        S<span class="text-ink">.</span>
+      </span>
+      <span class="truncate font-mono text-[13px] font-semibold tracking-tight sm:text-sm">
+        agentskills<span class="text-muted">.md</span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+      <a href="/" class="rounded-md px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-ink">Directory</a>
+      <a href="/#categories" class="rounded-md px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-ink">Categories</a>
+      <a href="/about/" class="rounded-md px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-ink">About</a>
+      <a href="/submit/" class="rounded-md px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-ink">Submit</a>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <a
+        href="/?saved=1"
+        data-favorites-link
+        class="group inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink"
+      >
+        <Icon name="bookmark" size={13} />
+        <span class="hidden sm:inline">Saved</span>
+        <span
+          class="inline-flex min-w-4 items-center justify-center rounded bg-surface-2 px-1 text-[10px] text-ink"
+          data-favorites-count
+        >0</span>
+      </a>
+
+      <button
+        type="button"
+        data-theme-toggle
+        class="inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-accent hover:text-ink"
+        aria-label="Toggle light and dark theme"
+        aria-pressed="false"
+      >
+        <Icon name="moon" size={14} class="dark:hidden" />
+        <Icon name="sun" size={14} class="hidden dark:block" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initThemeToggle, STORAGE_KEYS, updateFavoriteCount } from "../scripts/storage";
+
+  initThemeToggle();
+  updateFavoriteCount();
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEYS.favorites) updateFavoriteCount();
+  });
+  window.addEventListener("askillsmd:favorites", updateFavoriteCount);
+</script>

@@ -1,0 +1,164 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { AGENTS, allSkills, repoCount } from "../lib/skills";
+import { SITE_URL } from "../lib/seo";
+
+const example = `---
+name: pdf-toolkit
+description: Read, split and fill PDF files with a repeatable workflow.
+---
+
+# PDF toolkit
+
+1. Inspect the document.
+2. Extract or edit the pages.
+3. Verify the output before returning it.`;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: "About agentskills.md",
+    url: `${SITE_URL}/about/`,
+    description: "What SKILL.md is, which agents support it, and how this directory is built.",
+    isPartOf: { "@type": "WebSite", name: "agentskills.md", url: `${SITE_URL}/` },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Directory", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "About", item: `${SITE_URL}/about/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="What SKILL.md is, which agents support it, and how agentskills.md collects and normalizes real Agent Skills."
+  jsonLd={jsonLd}
+>
+  <div class="border-b border-line">
+    <div class="container-page flex items-center gap-1.5 py-2.5 font-mono text-[11px] text-muted">
+      <a href="/" class="transition-colors hover:text-accent">Directory</a>
+      <span aria-hidden="true">/</span><span class="text-ink">About</span>
+    </div>
+  </div>
+
+  <div class="container-page grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-12">
+    <article class="min-w-0 max-w-3xl">
+      <p class="mono-label text-accent">About the project</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">A small index for a big idea: portable agent skills.</h1>
+      <p class="mt-4 text-[15px] leading-relaxed text-muted">
+        <strong class="text-ink">agentskills.md</strong> is a compact directory of real
+        <code class="rounded border border-line bg-surface-2 px-1 py-0.5 font-mono text-[0.85em]">SKILL.md</code>
+        files. Each entry points to the original repository, shows the metadata an agent needs, and lets you
+        copy or download the full markdown in one click. No accounts, no tracking, no giant cards.
+      </p>
+
+      <h2 class="mt-9 text-xl font-semibold tracking-tight">What is a SKILL.md?</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        A SKILL.md is a plain markdown file with YAML frontmatter. The frontmatter declares a
+        <code class="font-mono text-[0.85em]">name</code> and a
+        <code class="font-mono text-[0.85em]">description</code>; the body contains the instructions,
+        examples and workflows an agent should follow when the skill applies. Because it is just text,
+        it is portable between tools and easy to version in git.
+      </p>
+      <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-surface p-4 font-mono text-[12px] leading-relaxed text-ink"><code>{example}</code></pre>
+      <p class="mt-3 text-sm leading-relaxed text-muted">
+        The description matters: agents use it to decide when to load the skill. Good skills keep it
+        specific, keep the body focused, and put long references in separate files next to the SKILL.md.
+      </p>
+
+      <h2 class="mt-9 text-xl font-semibold tracking-tight">Which agents can use them?</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        SKILL.md is an open, portable format. Compatibility labels in the directory are inferred from
+        repository structure and documentation, not guessed per file. The four tools this index focuses on:
+      </p>
+      <div class="mt-3 grid gap-2 sm:grid-cols-2">
+        {AGENTS.map((agent) => (
+          <div class="rounded-lg border border-line bg-surface p-3">
+            <h3 class="font-mono text-[12px] font-semibold">{agent}</h3>
+            <p class="mt-1 text-[12px] leading-relaxed text-muted">
+              {agent === "OpenCode" && "Open-source terminal agent. Reads AGENTS.md and skill folders from .agents/ or .opencode/."}
+              {agent === "Claude Code" && "Anthropic's coding agent. Uses .claude/skills/ and plugin marketplaces built around SKILL.md."}
+              {agent === "Codex" && "OpenAI's coding agent. Supports skill folders, plugins and AGENTS.md conventions."}
+              {agent === "Cursor" && "The Cursor editor agent. Uses rules files and increasingly supports portable skill folders."}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="mt-9 text-xl font-semibold tracking-tight">How the directory is built</h2>
+      <ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted">
+        <li>
+          A Node script (<code class="font-mono text-[0.85em]">scripts/fetch-skills.mjs</code>) queries the public
+          GitHub API at build time, using <code class="font-mono text-[0.85em]">GITHUB_TOKEN</code> when available
+          to avoid rate limits.
+        </li>
+        <li>
+          It crawls seed repositories (including anthropics/skills, openai/skills and heygen-com/hyperframes),
+          searches for <code class="font-mono text-[0.85em]">filename:SKILL.md</code> when a token is present,
+          and downloads the matching raw files.
+        </li>
+        <li>
+          Metadata is normalized: unique slug, name, description, repository, stars, update date, inferred
+          category, compatible agents, tags, license and the full markdown. Invalid or oversized files are dropped.
+        </li>
+        <li>
+          The result is capped at a few hundred skills and written to
+          <code class="font-mono text-[0.85em]">src/data/skills.json</code>. A curated starter set means the site
+          builds and works even offline or without a token.
+        </li>
+      </ol>
+      <p class="mt-3 text-sm leading-relaxed text-muted">
+        The site is fully static. Astro generates one page per skill and category at build time; the only
+        client-side state is your theme, filters and favorites, stored in your browser.
+      </p>
+
+      <h2 class="mt-9 text-xl font-semibold tracking-tight">Data, licenses and corrections</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        Every SKILL.md belongs to its authors and is distributed under the license of its source repository.
+        This directory links back to the original file for every entry. If a repository should be removed,
+        or an entry is wrong, open an issue in the
+        <a href="https://github.com/marsoix/agentskillsmd" target="_blank" rel="noopener noreferrer" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">project repository</a>
+        and it will be fixed in the next build.
+      </p>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        Not affiliated with Anthropic, OpenAI, Cursor or OpenCode. Names and logos belong to their owners.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-2">
+        <a href="/" class="inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3 font-mono text-[12px] font-medium text-accent-contrast transition-opacity hover:opacity-90">
+          Browse the directory <Icon name="arrowRight" size={12} />
+        </a>
+        <a href="/submit/" class="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 font-mono text-[12px] text-ink transition-colors hover:border-accent hover:bg-accent-soft">
+          Submit a skill
+        </a>
+      </div>
+    </article>
+
+    <aside class="space-y-5 lg:sticky lg:top-20 lg:self-start">
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <h2 class="mono-label text-muted">At a glance</h2>
+        <dl class="mt-3 space-y-2 font-mono text-[11px]">
+          <div class="flex justify-between gap-2"><dt class="text-muted">Skills</dt><dd>{allSkills.length}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-muted">Repositories</dt><dd>{repoCount()}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-muted">Agents</dt><dd>{AGENTS.length}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-muted">Format</dt><dd>Markdown</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-muted">Output</dt><dd>Static</dd></div>
+        </dl>
+      </div>
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <h2 class="mono-label text-muted">Links</h2>
+        <ul class="mt-3 space-y-2 text-[12px]">
+          <li><a href="/submit/" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"><Icon name="mail" size={12} /> Submit a skill</a></li>
+          <li><a href="/privacy/" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"><Icon name="scale" size={12} /> Privacy</a></li>
+          <li><a href="https://github.com/marsoix/agentskillsmd" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"><Icon name="github" size={12} /> Source repository</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,340 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SkillRow from "../components/SkillRow.astro";
+import Icon from "../components/Icon.astro";
+import { AGENTS, allSkills, categoryCount, lastUpdated, repoCount } from "../lib/skills";
+import { CATEGORIES } from "../lib/categories";
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../lib/seo";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "agentskills.md",
+    alternateName: SITE_TITLE,
+    url: `${SITE_URL}/`,
+    description: SITE_DESCRIPTION,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Agent Skills & SKILL.md Directory",
+    numberOfItems: allSkills.length,
+    itemListElement: allSkills.map((skill, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${SITE_URL}/skill/${skill.slug}/`,
+      name: skill.name,
+    })),
+  },
+];
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} jsonLd={jsonLd}>
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="dot-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="container-page relative pb-7 pt-9 sm:pt-12">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11px] text-muted">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2 py-0.5">
+          <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>OPEN FORMAT
+        </span>
+        <span>{allSkills.length} skills</span>
+        <span aria-hidden="true">·</span>
+        <span>{repoCount()} repos</span>
+        <span aria-hidden="true">·</span>
+        <span>updated {lastUpdated()}</span>
+      </div>
+
+      <h1 class="mt-4 max-w-4xl text-pretty text-3xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl">
+        Agent Skills &amp; <span class="font-mono text-accent">SKILL.md</span> Directory
+      </h1>
+      <p class="mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-muted sm:text-[15px]">
+        Reusable rules and workflows for OpenCode, Claude Code, Codex and Cursor. Search the index,
+        copy the markdown, or open a skill to read the full file.
+      </p>
+
+      <div class="mt-6 max-w-3xl">
+        <label for="skill-search" class="sr-only">Search skills</label>
+        <div class="relative">
+          <Icon name="search" size={15} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            id="skill-search"
+            type="search"
+            data-search-input
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search skills, repos or tags…"
+            class="h-11 w-full rounded-lg border border-line bg-surface pl-9 pr-16 font-mono text-[13px] text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+          />
+          <div class="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+            <button
+              type="button"
+              data-search-clear
+              hidden
+              class="inline-flex size-6 items-center justify-center rounded text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              aria-label="Clear search"
+            >
+              <Icon name="x" size={13} />
+            </button>
+            <kbd class="hidden rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted sm:inline">/</kbd>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 grid gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mono-label mr-1 w-16 text-muted">Agent</span>
+          <button type="button" data-filter-agent="All" aria-pressed="true" class="inline-flex h-7 items-center rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast">
+            All
+          </button>
+          {AGENTS.map((agent) => (
+            <button type="button" data-filter-agent={agent} aria-pressed="false" class="inline-flex h-7 items-center rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast">
+              {agent}
+            </button>
+          ))}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mono-label mr-1 w-16 text-muted">Category</span>
+          <button type="button" data-filter-category="All" aria-pressed="true" class="inline-flex h-7 items-center rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast">
+            All
+          </button>
+          {CATEGORIES.map((category) => (
+            <button type="button" data-filter-category={category.slug} aria-pressed="false" class="inline-flex h-7 items-center rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast">
+              {category.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+      <p class="font-mono text-[11px] text-muted" aria-live="polite">
+        <span data-result-count>{allSkills.length}</span> of {allSkills.length} skills
+      </p>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          data-filter-saved
+          aria-pressed="false"
+          class="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-surface px-2 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+        >
+          <Icon name="bookmark" size={11} />
+          Saved
+          <span class="rounded bg-surface-2 px-1 text-[10px] text-ink" data-favorites-count>0</span>
+        </button>
+        <button
+          type="button"
+          data-reset
+          hidden
+          class="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink"
+        >
+          <Icon name="x" size={11} /> Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="border-t border-line">
+      {allSkills.map((skill) => (
+        <SkillRow skill={skill} />
+      ))}
+    </div>
+
+    <div data-empty hidden class="border-b border-line py-16 text-center">
+      <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">No matches</p>
+      <p class="mt-2 text-sm text-ink">No skills match these filters.</p>
+      <button
+        type="button"
+        data-reset
+        class="mt-4 inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 font-mono text-[11px] text-ink transition-colors hover:border-accent hover:bg-accent-soft"
+      >
+        Clear filters
+      </button>
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-copy-status></p>
+
+    <section id="categories" class="mt-10 scroll-mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <h2 class="text-lg font-semibold tracking-tight">Browse by category</h2>
+        <span class="font-mono text-[11px] text-muted">{CATEGORIES.length} collections</span>
+      </div>
+      <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        {CATEGORIES.map((category) => (
+          <a
+            href={`/category/${category.slug}/`}
+            class="group/cat rounded-lg border border-line bg-surface p-3 transition-colors hover:border-accent hover:bg-surface-2/60"
+          >
+            <span class="flex items-center gap-1.5 font-mono text-[11px]">
+              <span class={`size-1.5 rounded-full ${category.dotClass}`} aria-hidden="true"></span>
+              {category.name}
+            </span>
+            <span class="mt-1.5 block text-[11px] text-muted">
+              {categoryCount(category.name)} skills
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initSkillActions } from "../scripts/actions";
+  import { getFavorites, readJSON, STORAGE_KEYS, writeJSON } from "../scripts/storage";
+
+  interface Filters {
+    agent: string;
+    category: string;
+    saved: boolean;
+    query: string;
+  }
+
+  const defaults: Filters = { agent: "All", category: "All", saved: false, query: "" };
+  const stored = readJSON<Partial<Filters>>(STORAGE_KEYS.filters, {});
+  const params = new URLSearchParams(window.location.search);
+
+  const agentPills = [...document.querySelectorAll<HTMLButtonElement>("[data-filter-agent]")];
+  const categoryPills = [...document.querySelectorAll<HTMLButtonElement>("[data-filter-category]")];
+  const validAgents = new Set(agentPills.map((pill) => pill.dataset.filterAgent ?? ""));
+  const validCategories = new Set(categoryPills.map((pill) => pill.dataset.filterCategory ?? ""));
+
+  const state: Filters = {
+    agent: validAgents.has(stored.agent ?? "") ? (stored.agent as string) : defaults.agent,
+    category: validCategories.has(stored.category ?? "") ? (stored.category as string) : defaults.category,
+    saved: stored.saved === true,
+    query: typeof stored.query === "string" ? stored.query : defaults.query,
+  };
+
+  if (params.has("saved")) state.saved = params.get("saved") === "1";
+  if (params.has("q")) state.query = params.get("q") ?? "";
+  if (params.has("agent") && validAgents.has(params.get("agent") ?? "")) state.agent = params.get("agent") as string;
+  if (params.has("category") && validCategories.has(params.get("category") ?? "")) state.category = params.get("category") as string;
+
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-skill-row]")];
+  const searchInput = document.querySelector<HTMLInputElement>("[data-search-input]");
+  const clearSearch = document.querySelector<HTMLButtonElement>("[data-search-clear]");
+  const savedFilter = document.querySelector<HTMLButtonElement>("[data-filter-saved]");
+  const resetButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-reset]")];
+  const resultCount = document.querySelector<HTMLElement>("[data-result-count]");
+  const emptyState = document.querySelector<HTMLElement>("[data-empty]");
+
+  function syncUrl(): void {
+    const next = new URLSearchParams();
+    if (state.query.trim()) next.set("q", state.query.trim());
+    if (state.agent !== "All") next.set("agent", state.agent);
+    if (state.category !== "All") next.set("category", state.category);
+    if (state.saved) next.set("saved", "1");
+    const query = next.toString();
+    window.history.replaceState(null, "", query ? `/?${query}` : "/");
+  }
+
+  function apply(): void {
+    const query = state.query.trim().toLowerCase();
+    const favorites = getFavorites();
+    let visible = 0;
+
+    for (const row of rows) {
+      const matchesQuery = !query || (row.dataset.search ?? "").includes(query);
+      const matchesAgent = state.agent === "All" || (row.dataset.agents ?? "").split("|").includes(state.agent);
+      const matchesCategory = state.category === "All" || row.dataset.category === state.category;
+      const matchesSaved = !state.saved || favorites.includes(row.dataset.slug ?? "");
+      const matches = matchesQuery && matchesAgent && matchesCategory && matchesSaved;
+      row.hidden = !matches;
+      if (matches) visible++;
+    }
+
+    if (resultCount) resultCount.textContent = String(visible);
+    if (emptyState) emptyState.hidden = visible > 0;
+    if (savedFilter) savedFilter.setAttribute("aria-pressed", String(state.saved));
+
+    agentPills.forEach((pill) => pill.setAttribute("aria-pressed", String(pill.dataset.filterAgent === state.agent)));
+    categoryPills.forEach((pill) => pill.setAttribute("aria-pressed", String(pill.dataset.filterCategory === state.category)));
+
+    const dirty = state.agent !== "All" || state.category !== "All" || state.saved || query.length > 0;
+    resetButtons.forEach((button) => (button.hidden = !dirty));
+    if (clearSearch) clearSearch.hidden = query.length === 0;
+
+    writeJSON(STORAGE_KEYS.filters, state);
+    syncUrl();
+  }
+
+  function reset(): void {
+    state.agent = "All";
+    state.category = "All";
+    state.saved = false;
+    state.query = "";
+    if (searchInput) searchInput.value = "";
+    apply();
+  }
+
+  if (searchInput) {
+    searchInput.value = state.query;
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      apply();
+    });
+  }
+
+  agentPills.forEach((pill) =>
+    pill.addEventListener("click", () => {
+      state.agent = pill.dataset.filterAgent ?? "All";
+      apply();
+    }),
+  );
+
+  categoryPills.forEach((pill) =>
+    pill.addEventListener("click", () => {
+      state.category = pill.dataset.filterCategory ?? "All";
+      apply();
+    }),
+  );
+
+  savedFilter?.addEventListener("click", () => {
+    state.saved = !state.saved;
+    apply();
+  });
+
+  clearSearch?.addEventListener("click", () => {
+    state.query = "";
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.focus();
+    }
+    apply();
+  });
+
+  resetButtons.forEach((button) => button.addEventListener("click", reset));
+
+  document.addEventListener("keydown", (event) => {
+    const active = document.activeElement;
+    const typing = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement;
+    if (event.key === "/" && !typing) {
+      event.preventDefault();
+      searchInput?.focus();
+    }
+    if (event.key === "Escape" && active === searchInput) {
+      state.query = "";
+      if (searchInput) searchInput.value = "";
+      apply();
+    }
+  });
+
+  document.addEventListener("askillsmd:filters", apply);
+  window.addEventListener("askillsmd:favorites", apply);
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEYS.favorites) apply();
+  });
+
+  initSkillActions();
+  apply();
+</script>

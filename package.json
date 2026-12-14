@@ -1,0 +1,32 @@
+{
+  "name": "agentskillsmd",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A compact directory of Agent Skills and SKILL.md files for OpenCode, Claude Code, Codex and Cursor.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:links": "node scripts/check-links.mjs",
+    "fetch:skills": "node --env-file-if-exists=.env scripts/fetch-skills.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "marked": "^18.4.1",
+    "sanitize-html": "^2.18.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/sanitize-html": "^2.16.2",
+    "typescript": "^6.0.3"
+  }
+}
