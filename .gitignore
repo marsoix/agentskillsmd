@@ -25,3 +25,4 @@ Thumbs.db
 # local caches
 .wrangler/
 .cache/
+scripts/.cache/

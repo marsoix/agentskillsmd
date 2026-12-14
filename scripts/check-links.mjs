@@ -42,7 +42,10 @@ async function main() {
   const urls = new Map();
 
   for (const file of htmlFiles) {
-    const html = await fs.readFile(file, "utf8");
+    const raw = await fs.readFile(file, "utf8");
+    // Code samples can contain attribute-like text (e.g. <Video src="/x.mp4" />);
+    // they are not real links, so ignore code blocks.
+    const html = raw.replace(/<pre[\s\S]*?<\/pre>/gi, "").replace(/<code[\s\S]*?<\/code>/gi, "");
     for (const match of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
       const url = match[1];
       if (url.startsWith("//")) continue;

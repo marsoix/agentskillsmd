@@ -34,7 +34,11 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   transformTags: {
     a: (tagName, attribs) => {
       const href = attribs.href ?? "";
-      const external = /^https?:\/\//i.test(href);
+      // Relative links inside a SKILL.md point at the author's project, not at
+      // this site. Render them as plain text instead of broken links.
+      const isRelative = href !== "" && !/^(https?:|mailto:|#|\/\/)/i.test(href);
+      if (isRelative) return { tagName: "span", attribs: {} };
+      const external = /^(https?:|\/\/)/i.test(href);
       return {
         tagName,
         attribs: {
@@ -43,10 +47,16 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
         },
       };
     },
-    img: (tagName, attribs) => ({
-      tagName,
-      attribs: { ...attribs, loading: "lazy" },
-    }),
+    img: (tagName, attribs) => {
+      const src = attribs.src ?? "";
+      if (src !== "" && !/^(https?:|\/\/|data:image\/)/i.test(src)) {
+        return { tagName: "span", attribs: {}, text: attribs.alt ?? "" };
+      }
+      return {
+        tagName,
+        attribs: { ...attribs, loading: "lazy" },
+      };
+    },
   },
 };
 

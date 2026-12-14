@@ -119,7 +119,7 @@ const jsonLd = [
   <section class="container-page py-5">
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
       <p class="font-mono text-[11px] text-muted" aria-live="polite">
-        <span data-result-count>{allSkills.length}</span> of {allSkills.length} skills
+        <span data-result-count>{allSkills.length}</span> of <span data-match-count>{allSkills.length}</span> skills
       </p>
       <div class="flex items-center gap-1.5">
         <button
@@ -147,6 +147,17 @@ const jsonLd = [
       {allSkills.map((skill) => (
         <SkillRow skill={skill} />
       ))}
+    </div>
+
+    <div data-load-more-wrap hidden class="flex justify-center border-b border-line py-4">
+      <button
+        type="button"
+        data-load-more
+        class="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-4 font-mono text-[12px] text-ink transition-colors hover:border-accent hover:bg-accent-soft"
+      >
+        <Icon name="chevronDown" size={13} />
+        <span data-load-more-label>Load more skills</span>
+      </button>
     </div>
 
     <div data-empty hidden class="border-b border-line py-16 text-center">
@@ -226,7 +237,14 @@ const jsonLd = [
   const savedFilter = document.querySelector<HTMLButtonElement>("[data-filter-saved]");
   const resetButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-reset]")];
   const resultCount = document.querySelector<HTMLElement>("[data-result-count]");
+  const matchCount = document.querySelector<HTMLElement>("[data-match-count]");
   const emptyState = document.querySelector<HTMLElement>("[data-empty]");
+  const loadMoreWrap = document.querySelector<HTMLElement>("[data-load-more-wrap]");
+  const loadMoreButton = document.querySelector<HTMLButtonElement>("[data-load-more]");
+  const loadMoreLabel = document.querySelector<HTMLElement>("[data-load-more-label]");
+
+  const PAGE_SIZE = 40;
+  let page = 1;
 
   function syncUrl(): void {
     const next = new URLSearchParams();
@@ -241,20 +259,26 @@ const jsonLd = [
   function apply(): void {
     const query = state.query.trim().toLowerCase();
     const favorites = getFavorites();
-    let visible = 0;
+    const matching: HTMLElement[] = [];
 
     for (const row of rows) {
       const matchesQuery = !query || (row.dataset.search ?? "").includes(query);
       const matchesAgent = state.agent === "All" || (row.dataset.agents ?? "").split("|").includes(state.agent);
       const matchesCategory = state.category === "All" || row.dataset.category === state.category;
       const matchesSaved = !state.saved || favorites.includes(row.dataset.slug ?? "");
-      const matches = matchesQuery && matchesAgent && matchesCategory && matchesSaved;
-      row.hidden = !matches;
-      if (matches) visible++;
+      if (matchesQuery && matchesAgent && matchesCategory && matchesSaved) matching.push(row);
     }
 
-    if (resultCount) resultCount.textContent = String(visible);
-    if (emptyState) emptyState.hidden = visible > 0;
+    const limit = page * PAGE_SIZE;
+    const visibleRows = new Set(matching.slice(0, limit));
+    for (const row of rows) row.hidden = !visibleRows.has(row);
+
+    const remaining = Math.max(0, matching.length - visibleRows.size);
+    if (resultCount) resultCount.textContent = String(visibleRows.size);
+    if (matchCount) matchCount.textContent = String(matching.length);
+    if (emptyState) emptyState.hidden = matching.length > 0;
+    if (loadMoreWrap) loadMoreWrap.hidden = remaining === 0;
+    if (loadMoreLabel) loadMoreLabel.textContent = `Load ${Math.min(PAGE_SIZE, remaining)} more`;
     if (savedFilter) savedFilter.setAttribute("aria-pressed", String(state.saved));
 
     agentPills.forEach((pill) => pill.setAttribute("aria-pressed", String(pill.dataset.filterAgent === state.agent)));
@@ -268,40 +292,45 @@ const jsonLd = [
     syncUrl();
   }
 
+  function applyFromStart(): void {
+    page = 1;
+    apply();
+  }
+
   function reset(): void {
     state.agent = "All";
     state.category = "All";
     state.saved = false;
     state.query = "";
     if (searchInput) searchInput.value = "";
-    apply();
+    applyFromStart();
   }
 
   if (searchInput) {
     searchInput.value = state.query;
     searchInput.addEventListener("input", () => {
       state.query = searchInput.value;
-      apply();
+      applyFromStart();
     });
   }
 
   agentPills.forEach((pill) =>
     pill.addEventListener("click", () => {
       state.agent = pill.dataset.filterAgent ?? "All";
-      apply();
+      applyFromStart();
     }),
   );
 
   categoryPills.forEach((pill) =>
     pill.addEventListener("click", () => {
       state.category = pill.dataset.filterCategory ?? "All";
-      apply();
+      applyFromStart();
     }),
   );
 
   savedFilter?.addEventListener("click", () => {
     state.saved = !state.saved;
-    apply();
+    applyFromStart();
   });
 
   clearSearch?.addEventListener("click", () => {
@@ -310,7 +339,18 @@ const jsonLd = [
       searchInput.value = "";
       searchInput.focus();
     }
+    applyFromStart();
+  });
+
+  loadMoreButton?.addEventListener("click", () => {
+    const alreadyVisible = page * PAGE_SIZE;
+    page++;
     apply();
+    const firstNew = rows.filter((row) => !row.hidden)[alreadyVisible];
+    const link = firstNew?.querySelector<HTMLAnchorElement>("h2 a");
+    link?.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    firstNew?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
   });
 
   resetButtons.forEach((button) => button.addEventListener("click", reset));
@@ -325,7 +365,7 @@ const jsonLd = [
     if (event.key === "Escape" && active === searchInput) {
       state.query = "";
       if (searchInput) searchInput.value = "";
-      apply();
+      applyFromStart();
     }
   });
 

@@ -153,3 +153,9 @@
 [data-save][aria-pressed="true"] svg {
   fill: currentColor;
 }
+
+/* Skip layout and paint for directory rows that are off screen. */
+[data-skill-row] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
