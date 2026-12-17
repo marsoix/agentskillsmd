@@ -20,8 +20,7 @@ export function getStaticPaths() {
 
 const { category, skills } = Astro.props;
 const others = CATEGORIES.filter((item) => item.slug !== category.slug);
-const metaDescription =
-  category.description.length > 155 ? `${category.description.slice(0, 152).trim()}…` : category.description;
+const metaDescription = category.description;
 
 const jsonLd = [
   {
@@ -69,7 +68,9 @@ const jsonLd = [
         <span class={`size-1.5 rounded-full ${category.dotClass}`} aria-hidden="true"></span>Category
       </div>
       <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{category.name} skills</h1>
-      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">{category.description}</p>
+      <div class="mt-3 max-w-3xl space-y-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+        {category.intro.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
       <p class="mt-3 font-mono text-[11px] text-muted">
         {skills.length} {skills.length === 1 ? "skill" : "skills"} · {category.tagline}
       </p>

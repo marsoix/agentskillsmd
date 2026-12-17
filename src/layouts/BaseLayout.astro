@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { canonicalUrl, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "../lib/seo";
+import { canonicalUrl, metaDescription, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "../lib/seo";
 
 interface Props {
   title: string;
@@ -25,6 +25,7 @@ const {
 const pageTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
 const canonical = noindex ? null : canonicalUrl(Astro.url.pathname);
 const ogImage = new URL(image, SITE_URL).href;
+const pageDescription = metaDescription(description);
 const blocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 ---
@@ -35,7 +36,7 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u00
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={pageDescription} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
     <meta name="generator" content={Astro.generator} />
@@ -52,7 +53,7 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u00
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
@@ -61,7 +62,7 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u00
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={ogImage} />
 
     {blocks.map((block) => (

@@ -38,19 +38,6 @@ export function getSkillsByAgent(agent: string): Skill[] {
   return allSkills.filter((skill) => skill.agents.includes(agent));
 }
 
-export function relatedSkills(skill: Skill, limit = 4): Skill[] {
-  const sameCategory = allSkills.filter(
-    (candidate) => candidate.slug !== skill.slug && candidate.category === skill.category,
-  );
-  const sameAgent = allSkills.filter(
-    (candidate) =>
-      candidate.slug !== skill.slug &&
-      candidate.category !== skill.category &&
-      candidate.agents.some((agent) => skill.agents.includes(agent)),
-  );
-  return [...sameCategory, ...sameAgent].slice(0, limit);
-}
-
 export function categorySlug(categoryName: string): string {
   return getCategoryByName(categoryName)?.slug ?? "all";
 }

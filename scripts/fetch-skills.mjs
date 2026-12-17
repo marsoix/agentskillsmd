@@ -53,7 +53,7 @@ const MIN_BODY_CHARS = intEnv("MIN_BODY_CHARS", 300);
 const MAX_CONTENT_BYTES = 120_000;
 const MAX_DATASET_BYTES = 20 * 1024 * 1024;
 const MAX_TOTAL_FILES = 20_000;
-const FIXED_DIST_FILES = 25; // assets + home + 404 + about/submit/privacy + 5 categories + sitemap + icons.svg
+const FIXED_DIST_FILES = 29; // assets + home + 404 + about/submit/privacy/contact/terms + 6 categories + sitemap + icons.svg
 const DOWNLOAD_CONCURRENCY = 8;
 
 const SEED_REPOS = ["anthropics/skills", "openai/skills", "heygen-com/hyperframes"];
@@ -72,12 +72,23 @@ const DISCOVERY_QUERIES = [
 ];
 
 const CATEGORIES = [
-  "SEO & Web",
-  "Coding & Refactor",
-  "Automation",
+  "Development & Runtimes",
+  "Bioinformatics & Data Science",
+  "Marketing, SEO & Growth",
+  "Security, Docs & Productivity",
+  "Agents & Workflows",
   "Video & Media",
-  "Data & APIs",
 ];
+
+/** Curated slug -> category assignments; survives every dataset refresh. */
+let CATEGORY_OVERRIDES = {};
+try {
+  CATEGORY_OVERRIDES = JSON.parse(
+    await fs.readFile(path.join(ROOT, "src", "data", "category-overrides.json"), "utf8"),
+  );
+} catch {
+  // Optional file: fall back to repository rules + keyword inference.
+}
 
 // ---------------------------------------------------------------------------
 // utilities
@@ -531,45 +542,65 @@ function inferAgents({ repo, skillPath, content }) {
 }
 
 const CATEGORY_HINTS = {
-  "SEO & Web": [
-    "seo", "search engine", "web page", "website", "frontend", "front-end", "html", "css",
-    "react", "next.js", "astro", "tailwind", "accessibility", "a11y", "landing page",
-    "ui", "ux", "design system", "brand", "typography", "canvas", "svg", "structured data",
-    "schema.org", "metadata", "og image", "marketing", "copywriting", "figma",
-  ],
-  "Coding & Refactor": [
+  "Development & Runtimes": [
     "code", "coding", "refactor", "typescript", "javascript", "python", "rust", "golang",
-    "java", "c#", "asp.net", "dotnet", ".net", "unit test", "testing", "debug", "lint", "git",
+    "java", ".net", "unit test", "testing", "e2e", "debug", "lint", "git", "worktree",
     "code review", "architecture", "component", "sdk", "library", "framework", "cli",
-    "developer", "mcp", "skill creator", "create skills", "plugin", "playwright",
+    "developer", "api", "endpoint", "backend", "frontend", "react", "next.js", "astro",
+    "tailwind", "mcp", "playwright", "database", "sql", "postgres", "bun", "runtime",
+    "accessibility", "a11y", "wcag", "rag", "llm", "prompt", "performance",
   ],
-  Automation: [
-    "automation", "automate", "workflow", "agent", "orchestration", "browser", "deploy",
-    "deployment", "cloudflare", "serverless", "cron", "schedule", "slack", "email",
-    "notion", "jira", "github actions", "ci/cd", "scrape", "scraping", "chatgpt apps",
-    "nudge", "discernment", "communication",
+  "Bioinformatics & Data Science": [
+    "bioinformatics", "genomic", "genome", "genetics", "sequence", "fasta", "protein",
+    "single-cell", "rna-seq", "rna", "dna", "variant", "molecular", "cell", "clinical",
+    "biopython", "anndata", "scanpy", "dask", "pandas", "numpy", "statistics", "dataset",
+    "scientific", "research", "simulation", "quantum", "astronomy", "chemistry",
+  ],
+  "Marketing, SEO & Growth": [
+    "marketing", "seo", "link building", "backlink", "ads", "advertising", "google ads",
+    "meta ads", "campaign", "copywriting", "copy", "content", "blog", "newsletter",
+    "email", "funnel", "conversion", "cro", "landing page", "brand", "growth", "churn",
+    "pricing", "onboarding", "leads", "prospecting", "sales", "competitive", "competitor",
+    "revops", "community", "social media", "influencer", "pr", "press", "aso", "attribution",
+  ],
+  "Security, Docs & Productivity": [
+    "security", "secure", "vulnerability", "threat", "authentication", "authorization",
+    "secret", "credentials", "pci", "owasp", "encryption", "privacy", "docs",
+    "documentation", "readme", "reference", "pdf", "docx", "xlsx", "pptx", "spreadsheet",
+    "word document", "powerpoint", "presentation", "communication", "comms", "career",
+  ],
+  "Agents & Workflows": [
+    "agent", "subagent", "orchestration", "workflow", "plan", "planning", "spec",
+    "ticket", "handoff", "hand-off", "memory", "session", "compaction", "evaluation",
+    "eval", "harness", "judge", "multi-agent", "orchestrator", "delegate", "claude-mem",
+    "superpowers", "verification", "retrospective", "triage",
   ],
   "Video & Media": [
     "video", "ffmpeg", "caption", "subtitle", "motion", "animation", "gif", "audio",
     "music", "image generation", "media", "render", "hyperframes", "transcription",
-    "voice", "podcast", "thumbnail", "camera", "orbit", "scene", "keyframe",
-  ],
-  "Data & APIs": [
-    "rest api", "graphql", "database", "sql", "postgres", "csv", "pdf", "docx", "xlsx",
-    "pptx", "spreadsheet", "slides", "powerpoint", "excel", "word document", "document",
-    "claude api", "openai api", "analytics", "etl", "openapi", "sdk integration",
+    "voice", "podcast", "thumbnail", "camera", "orbit", "scene", "keyframe", "visual",
   ],
 };
 
+/** Repos whose skills are single-topic enough to pin a whole category. */
+const CATEGORY_REPOS = [
+  { prefix: "k-dense-ai/", category: "Bioinformatics & Data Science" },
+  { prefix: "heygen-com/", category: "Video & Media" },
+  { prefix: "coreyhaines31/marketingskills", category: "Marketing, SEO & Growth" },
+  { prefix: "thedotmack/", category: "Agents & Workflows" },
+  { prefix: "mukul975/", category: "Security, Docs & Productivity" },
+];
+
 function inferCategory({ name, description, content, tags, repo }) {
-  if (repo?.startsWith("heygen-com/")) return "Video & Media";
+  const pinned = CATEGORY_REPOS.find((rule) => repo?.startsWith(rule.prefix));
+  if (pinned) return pinned.category;
   const fields = [
     { text: name, weight: 8 },
     { text: tags.join(" "), weight: 3 },
     { text: description, weight: 4 },
     { text: content.slice(0, 8_000), weight: 1 },
   ];
-  let best = { category: "Coding & Refactor", score: 0 };
+  let best = { category: "Development & Runtimes", score: 0 };
   for (const category of CATEGORIES) {
     let score = 0;
     for (const { text, weight } of fields) {
@@ -615,9 +646,9 @@ function normalizeSkill({ repoMeta, skillPath, raw }) {
   if (content.length > MAX_CONTENT_BYTES) return null;
 
   const tags = deriveTags({ name, description, frontmatter, content });
-  const category = inferCategory({ name, description, content, tags, repo: repoMeta.fullName });
-  const agents = inferAgents({ repo: repoMeta.fullName, skillPath, content });
   const slugBase = slugify(`${name}-${dirName === slugify(name) ? "" : dirName}`);
+  const category = CATEGORY_OVERRIDES[slugBase] ?? inferCategory({ name, description, content, tags, repo: repoMeta.fullName });
+  const agents = inferAgents({ repo: repoMeta.fullName, skillPath, content });
   const normalizedBody = body.trim().replace(/\n{3,}/g, "\n\n");
   const hash = createHash("sha256").update(normalizedBody).digest("hex");
   const titleKey = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

@@ -2,16 +2,48 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SkillRow from "../components/SkillRow.astro";
 import Icon from "../components/Icon.astro";
-import { AGENTS, allSkills, categoryCount, lastUpdated, repoCount } from "../lib/skills";
-import { CATEGORIES } from "../lib/categories";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/seo";
+import { AGENTS, allSkills, categoryCount, getSkill, lastUpdated, repoCount } from "../lib/skills";
+import { CATEGORIES, FEATURED_CATEGORIES, getCategoryByName } from "../lib/categories";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../lib/seo";
+
+const HOME_TITLE = "Curated Agent Skills Directory — SKILL.md & AGENTS.md";
+
+/** Hand-picked examples shown on each hub card (validated against the data). */
+const HUB_EXAMPLES: Record<string, string[]> = {
+  "development-runtimes": ["bun-runtime", "code-review", "ecc-conventions", "mcp-builder"],
+  "bioinformatics-data-science": ["alphagenome", "biopython", "anndata", "genomic-coordinates"],
+  "marketing-seo-growth": ["link-building", "competitive-platform-analysis", "seo-audit", "ads"],
+  "security-docs-productivity": ["security-review", "api-security-best-practices", "perfect-docs", "internal-comms"],
+  "agents-workflows": ["wayfinder", "subagent-driven-development"],
+  "video-media": ["video-editing", "hyperframes"],
+};
+
+/** Most useful skills, curated across the four main hubs. */
+const FEATURED_SLUGS = [
+  "bun-runtime",
+  "code-review",
+  "alphagenome",
+  "biopython",
+  "link-building",
+  "competitive-platform-analysis",
+  "security-review",
+  "perfect-docs",
+];
+const featuredSkills = FEATURED_SLUGS.map((slug) => getSkill(slug)).filter(
+  (skill): skill is NonNullable<typeof skill> => Boolean(skill),
+);
+const secondaryCategories = CATEGORIES.filter((category) => !category.featured);
+const exampleSkills = (slug: string) =>
+  (HUB_EXAMPLES[slug] ?? []).map((item) => getSkill(item)).filter(
+    (skill): skill is NonNullable<typeof skill> => Boolean(skill),
+  );
 
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    alternateName: SITE_TITLE,
+    alternateName: HOME_TITLE,
     url: `${SITE_URL}/`,
     description: SITE_DESCRIPTION,
     potentialAction: {
@@ -38,7 +70,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} jsonLd={jsonLd}>
+<BaseLayout title={HOME_TITLE} description={SITE_DESCRIPTION} jsonLd={jsonLd}>
   <section class="relative overflow-hidden border-b border-line">
     <div class="dot-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
     <div class="container-page relative pb-7 pt-9 sm:pt-12">
@@ -54,11 +86,13 @@ const jsonLd = [
       </div>
 
       <h1 class="mt-4 max-w-4xl text-pretty text-3xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl">
-        Agent Skills &amp; <span class="font-mono text-accent">SKILL.md</span> Directory
+        Curated <span class="font-mono text-accent">Agent Skills</span> directory for AI coding assistants
       </h1>
       <p class="mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-muted sm:text-[15px]">
-        Reusable rules and workflows for OpenCode, Claude Code, Codex and Cursor. Search the index,
-        copy the markdown, or open a skill to read the full file.
+        A hand-indexed collection of real <span class="font-mono text-ink">SKILL.md</span> and
+        <span class="font-mono text-ink">AGENTS.md</span> files for OpenCode, Claude Code, Codex and
+        Cursor. Every entry links to its source repo — search the index, copy the markdown, and make
+        your assistant follow it.
       </p>
 
       <div class="mt-6 max-w-3xl">
@@ -116,12 +150,116 @@ const jsonLd = [
     </div>
   </section>
 
-  <section class="container-page py-5">
-    <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
-      <p class="font-mono text-[11px] text-muted" aria-live="polite">
-        <span data-result-count>{allSkills.length}</span> of <span data-match-count>{allSkills.length}</span> skills
+  <section id="categories" class="container-page scroll-mt-20 pt-8 sm:pt-10">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h2 class="text-lg font-semibold tracking-tight">Browse the main hubs</h2>
+      <span class="font-mono text-[11px] text-muted">{CATEGORIES.length} curated collections</span>
+    </div>
+    <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+      {FEATURED_CATEGORIES.map((category) => (
+        <a
+          href={`/category/${category.slug}/`}
+          class="group/cat rounded-lg border border-line bg-surface p-4 transition-colors hover:border-accent hover:bg-surface-2/60"
+        >
+          <span class="flex items-center justify-between gap-2 font-mono text-[11px]">
+            <span class="flex items-center gap-1.5">
+              <span class={`size-1.5 rounded-full ${category.dotClass}`} aria-hidden="true"></span>
+              {category.name}
+            </span>
+            <span class="text-muted">{categoryCount(category.name)} skills →</span>
+          </span>
+          <span class="mt-2 block text-[13px] leading-relaxed text-muted">{category.description}</span>
+          <span class="mt-2.5 block text-[12px] leading-relaxed text-muted">
+            Includes
+            {exampleSkills(category.slug).map((skill, index) => (
+              <>
+                {index > 0 && <span aria-hidden="true"> · </span>}
+                <span class="text-ink underline decoration-line-strong decoration-1 underline-offset-2 transition-colors group-hover/cat:text-accent group-hover/cat:decoration-accent">{skill.name}</span>
+              </>
+            ))}
+          </span>
+        </a>
+      ))}
+    </div>
+    <div class="mt-2.5 flex flex-wrap gap-1.5">
+      {secondaryCategories.map((category) => (
+        <a
+          href={`/category/${category.slug}/`}
+          class="inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink"
+        >
+          <span class={`size-1.5 rounded-full ${category.dotClass}`} aria-hidden="true"></span>
+          {category.name}
+          <span class="text-muted/70">{categoryCount(category.name)}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-page grid gap-8 border-t border-line py-8 sm:py-10 lg:grid-cols-[1.2fr_1fr]">
+    <div>
+      <h2 class="text-lg font-semibold tracking-tight">What is an Agent Skill?</h2>
+      <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-muted">
+        An Agent Skill is a plain markdown file — usually named <span class="font-mono text-ink">SKILL.md</span> —
+        with a short description in its frontmatter. Your coding assistant reads that description to
+        decide when the skill applies, then follows the body as step-by-step instructions: conventions,
+        workflows, review checklists, tool usage. It is the same open idea behind
+        <span class="font-mono text-ink">AGENTS.md</span>, packaged so a rule can travel between tools
+        and version in git.
       </p>
-      <div class="flex items-center gap-1.5">
+      <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-muted">
+        This directory indexes real skills from public repositories, normalizes their metadata, and
+        lets you copy or download the full file in one click. No accounts, no tracking — read more
+        <a href="/about/" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">about the project</a>.
+      </p>
+    </div>
+    <div>
+      <h2 class="text-lg font-semibold tracking-tight">Get started in three steps</h2>
+      <ol class="mt-2.5 space-y-2.5 text-sm leading-relaxed text-muted">
+        <li class="flex gap-3">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full border border-line bg-surface font-mono text-[11px] text-ink" aria-hidden="true">1</span>
+          <span><strong class="text-ink">Pick a skill.</strong> Browse a hub or search the index below for your stack, from Bun runtimes to Biopython workflows.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full border border-line bg-surface font-mono text-[11px] text-ink" aria-hidden="true">2</span>
+          <span><strong class="text-ink">Copy the SKILL.md.</strong> One click gives you the raw markdown — drop it into your agent’s skills folder.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full border border-line bg-surface font-mono text-[11px] text-ink" aria-hidden="true">3</span>
+          <span><strong class="text-ink">Mention it by name.</strong> Ask your assistant to use the skill, and it loads the instructions instead of improvising.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="container-page pb-8 sm:pb-10">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h2 class="text-lg font-semibold tracking-tight">Most useful skills</h2>
+      <a href="/#directory" class="font-mono text-[11px] text-muted transition-colors hover:text-accent">See all {allSkills.length} →</a>
+    </div>
+    <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      {featuredSkills.map((skill) => (
+        <a
+          href={`/skill/${skill.slug}/`}
+          class="group/card rounded-lg border border-line bg-surface p-3 transition-colors hover:border-accent hover:bg-surface-2/60"
+        >
+          <span class="flex items-center gap-1.5 font-mono text-[10px] text-muted">
+            <span class={`size-1.5 rounded-full ${getCategoryByName(skill.category)?.dotClass ?? "bg-muted"}`} aria-hidden="true"></span>
+            {skill.category}
+          </span>
+          <span class="mt-1 block text-[14px] font-semibold leading-tight tracking-[-0.01em] transition-colors group-hover/card:text-accent">{skill.name}</span>
+          <span class="mt-1 line-clamp-2 block text-[12px] leading-snug text-muted">{skill.description}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="directory" class="container-page scroll-mt-20 border-t border-line pt-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+      <h2 class="text-lg font-semibold tracking-tight">Full directory</h2>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <p class="font-mono text-[11px] text-muted" aria-live="polite">
+          <span data-result-count>{allSkills.length}</span> of <span data-match-count>{allSkills.length}</span> skills
+        </p>
         <button
           type="button"
           data-filter-saved
@@ -173,29 +311,6 @@ const jsonLd = [
     </div>
 
     <p class="sr-only" aria-live="polite" data-copy-status></p>
-
-    <section id="categories" class="mt-10 scroll-mt-20">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <h2 class="text-lg font-semibold tracking-tight">Browse by category</h2>
-        <span class="font-mono text-[11px] text-muted">{CATEGORIES.length} collections</span>
-      </div>
-      <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-        {CATEGORIES.map((category) => (
-          <a
-            href={`/category/${category.slug}/`}
-            class="group/cat rounded-lg border border-line bg-surface p-3 transition-colors hover:border-accent hover:bg-surface-2/60"
-          >
-            <span class="flex items-center gap-1.5 font-mono text-[11px]">
-              <span class={`size-1.5 rounded-full ${category.dotClass}`} aria-hidden="true"></span>
-              {category.name}
-            </span>
-            <span class="mt-1.5 block text-[11px] text-muted">
-              {categoryCount(category.name)} skills
-            </span>
-          </a>
-        ))}
-      </div>
-    </section>
   </section>
 </BaseLayout>
 

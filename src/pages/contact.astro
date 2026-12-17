@@ -1,0 +1,133 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { SITE_URL } from "../lib/seo";
+
+const issueUrl = "https://github.com/marsoix/agentskillsmd/issues";
+const newIssueUrl = "https://github.com/marsoix/agentskillsmd/issues/new/choose";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: "Contact",
+    url: `${SITE_URL}/contact/`,
+    description: "How to reach AgentSkillsmd.Online: corrections, removal requests, security reports and skill submissions.",
+    isPartOf: { "@type": "WebSite", name: "AgentSkillsmd.Online", url: `${SITE_URL}/` },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Directory", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Contact", item: `${SITE_URL}/contact/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Contact AgentSkillsmd.Online: report corrections or removal requests, flag a skill, or submit a new SKILL.md to the directory."
+  jsonLd={jsonLd}
+>
+  <div class="border-b border-line">
+    <div class="container-page flex items-center gap-1.5 py-2.5 font-mono text-[11px] text-muted">
+      <a href="/" class="transition-colors hover:text-accent">Directory</a>
+      <span aria-hidden="true">/</span><span class="text-ink">Contact</span>
+    </div>
+  </div>
+
+  <div class="container-page grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12">
+    <article class="min-w-0 max-w-3xl">
+      <p class="mono-label text-accent">Contact</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Get in touch</h1>
+      <p class="mt-3 text-[15px] leading-relaxed text-muted">
+        AgentSkillsmd.Online is a small, open project. There is no support inbox behind a form —
+        everything happens in the open on GitHub, so every question, fix and decision leaves a public
+        trail you can follow.
+      </p>
+
+      <h2 class="mt-9 text-xl font-semibold tracking-tight">Pick the right channel</h2>
+      <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+        <a
+          href={newIssueUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group rounded-lg border border-line bg-surface p-3.5 transition-colors hover:border-accent hover:bg-surface-2/60"
+        >
+          <span class="flex items-center gap-2 font-mono text-[12px] font-semibold">
+            <Icon name="github" size={14} /> Open an issue
+          </span>
+          <span class="mt-1.5 block text-[13px] leading-relaxed text-muted">
+            Corrections, broken links, wrong metadata, removal requests or anything wrong with a page.
+            This is the fastest channel — issues are triaged for the next build.
+          </span>
+        </a>
+        <a
+          href="/submit/"
+          class="group rounded-lg border border-line bg-surface p-3.5 transition-colors hover:border-accent hover:bg-surface-2/60"
+        >
+          <span class="flex items-center gap-2 font-mono text-[12px] font-semibold">
+            <Icon name="mail" size={14} /> Submit a skill
+          </span>
+          <span class="mt-1.5 block text-[13px] leading-relaxed text-muted">
+            Know a real SKILL.md repository that should be indexed? Send the repository, the path and
+            why it is useful — see the submission guide.
+          </span>
+        </a>
+      </div>
+
+      <h2 class="mt-9 text-xl font-semibold tracking-tight">What to include</h2>
+      <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
+        <li><strong class="text-ink">For corrections:</strong> the skill slug or page URL, what is wrong, and the expected result.</li>
+        <li><strong class="text-ink">For removals:</strong> the repository or file in question and the reason (license, sensitive content, or author request). Authors can also open the issue from the repository account for faster verification.</li>
+        <li><strong class="text-ink">For security reports:</strong> describe the concern without sensitive details in the public issue; maintainers will follow up for anything that should not be disclosed yet.</li>
+      </ul>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        Response time is best-effort — typically within a few days. Data refreshes and fixes usually
+        land together in the next site build.
+      </p>
+
+      <h2 class="mt-9 text-xl font-semibold tracking-tight">Before you write</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        Many questions are already answered on the
+        <a href="/about/" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">about page</a>
+        (what a SKILL.md is, how the index is built, licensing) and in the
+        <a href="/privacy/" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">privacy policy</a>
+        and <a href="/terms/" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">terms of use</a>.
+      </p>
+    </article>
+
+    <aside class="space-y-5 lg:sticky lg:top-20 lg:self-start">
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <h2 class="mono-label text-muted">Channels</h2>
+        <ul class="mt-3 space-y-2 text-[12px]">
+          <li>
+            <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent">
+              <Icon name="github" size={12} /> GitHub issues
+            </a>
+          </li>
+          <li>
+            <a href="/submit/" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent">
+              <Icon name="mail" size={12} /> Submission guide
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/marsoix/agentskillsmd" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent">
+              <Icon name="external" size={12} /> Source repository
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <h2 class="mono-label text-muted">Site</h2>
+        <ul class="mt-3 space-y-2 text-[12px]">
+          <li><a href="/about/" class="text-muted transition-colors hover:text-accent">About the project</a></li>
+          <li><a href="/privacy/" class="text-muted transition-colors hover:text-accent">Privacy Policy</a></li>
+          <li><a href="/terms/" class="text-muted transition-colors hover:text-accent">Terms of Use</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

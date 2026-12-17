@@ -1,0 +1,10 @@
+# 301 redirects for retired category hubs (Cloudflare Pages).
+# Astro also emits meta-refresh pages at these paths as a portable fallback.
+/category/seo-web/            /category/marketing-seo-growth/           301
+/category/seo-web             /category/marketing-seo-growth/           301
+/category/coding-refactor/    /category/development-runtimes/          301
+/category/coding-refactor     /category/development-runtimes/          301
+/category/automation/          /category/agents-workflows/              301
+/category/automation          /category/agents-workflows/              301
+/category/data-apis/          /category/security-docs-productivity/    301
+/category/data-apis           /category/security-docs-productivity/    301
