@@ -11,6 +11,8 @@ interface Props {
   ogType?: "website" | "article";
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  /** Use `title` exactly as given instead of appending the site name. */
+  fullTitle?: boolean;
 }
 
 const {
@@ -20,9 +22,10 @@ const {
   ogType = "website",
   jsonLd,
   noindex = false,
+  fullTitle = false,
 } = Astro.props;
 
-const pageTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
+const pageTitle = fullTitle || title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
 const canonical = noindex ? null : canonicalUrl(Astro.url.pathname);
 const ogImage = new URL(image, SITE_URL).href;
 const pageDescription = metaDescription(description);

@@ -10,6 +10,7 @@ import {
   type Skill,
 } from "../../lib/skills";
 import { extractHeadings, renderSkillMarkdown } from "../../lib/markdown";
+import { getSkillSeo } from "../../lib/skill-seo";
 import { SITE_URL } from "../../lib/seo";
 
 interface Props {
@@ -25,7 +26,10 @@ export function getStaticPaths() {
 
 const { skill } = Astro.props;
 const category = getCategoryByName(skill.category);
-const metaDescription = skill.description;
+/** Editorial SEO copy for priority pages; the generated description is the fallback. */
+const seo = getSkillSeo(skill.slug);
+const metaDescription = seo?.description ?? skill.description;
+const lead = seo?.lead ?? skill.description;
 const html = renderSkillMarkdown(skill.content);
 const headings = extractHeadings(skill.content);
 const others = CATEGORIES.filter((item) => item.slug !== category?.slug).slice(0, 4);
@@ -87,10 +91,10 @@ const jsonLd = [
   },
 ];
 
-const title = `${skill.name} · SKILL.md`;
+const title = seo?.title ?? `${skill.name} · SKILL.md`;
 ---
 
-<BaseLayout title={title} description={metaDescription} ogType="article" jsonLd={jsonLd}>
+<BaseLayout title={title} description={metaDescription} fullTitle={Boolean(seo)} ogType="article" jsonLd={jsonLd}>
   <div class="border-b border-line">
     <div class="container-page flex flex-wrap items-center gap-1.5 py-2.5 font-mono text-[11px] text-muted">
       <a href="/" class="transition-colors hover:text-accent">Directory</a>
@@ -122,7 +126,7 @@ const title = `${skill.name} · SKILL.md`;
       </div>
 
       <h1 class="mt-3 text-3xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-4xl">{skill.name}</h1>
-      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-[15px]">{skill.description}</p>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-[15px]">{lead}</p>
 
       <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[12px]">
         <a href={skill.repoUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent">
