@@ -1,6 +1,14 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
+
+// Route allowlist written by scripts/sync-sandcastle.mjs. Layer 3 source
+// pages (and any thin Layer 2 page) never enter the sitemap.
+const sandcastleRoutes = JSON.parse(
+  readFileSync(new URL("./src/data/sandcastle-routes.json", import.meta.url), "utf8"),
+);
+const sandcastleIndexable = new Set(sandcastleRoutes.indexable);
 
 // https://astro.build/config
 export default defineConfig({
@@ -14,7 +22,12 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes("/404"),
+      filter: (page) => {
+        if (page.includes("/404")) return false;
+        const pathname = new URL(page).pathname;
+        if (pathname.startsWith("/sandcastle/")) return sandcastleIndexable.has(pathname);
+        return true;
+      },
     }),
   ],
   vite: {

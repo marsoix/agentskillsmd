@@ -1,0 +1,322 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import {
+  sandcastleManifest,
+  sandcastleDocGroups,
+  sandcastleDocs,
+  sandcastleSkills,
+  sandcastleAgentDocs,
+  sandcastleModules,
+  sandcastleQuickStart,
+  sandcastlePageCount,
+  sandcastleEditorialFor,
+} from "../../lib/sandcastle";
+import { SITE_URL } from "../../lib/seo";
+import { SANDCASTLE_INDEX_SEO } from "../../lib/sandcastle-seo";
+
+const HUB_TITLE = SANDCASTLE_INDEX_SEO.hub.title;
+const HUB_DESCRIPTION = SANDCASTLE_INDEX_SEO.hub.description;
+
+const stats = sandcastleManifest.stats;
+const docCount = sandcastleDocs.length;
+const skillCount = sandcastleSkills.length;
+const moduleCount = sandcastleModules.length;
+
+const startHere = [
+  sandcastleQuickStart,
+  ...["docs/guide/why-sandcastle.md", "docs/guide/pieces-of-a-run.md", "GLOSSARY.md", "CHANGELOG.md", "AGENTS.md"]
+    .map((path) => sandcastleManifest.entries.find((entry) => entry.path === path)),
+].filter((entry): entry is NonNullable<typeof entry> => Boolean(entry?.url));
+
+const architectureDocs = sandcastleManifest.entries.filter(
+  (entry) => entry.kind === "doc" && entry.url && (entry.path.startsWith("docs/agents/") || entry.path.startsWith("docs/adr/")),
+);
+const researchDocs = sandcastleManifest.entries.filter(
+  (entry) => entry.kind === "doc" && entry.url && entry.path.startsWith("docs/research/"),
+);
+
+const featuredModules = [
+  "src/run.ts",
+  "src/createSandbox.ts",
+  "src/SandboxProvider.ts",
+  "src/Orchestrator.ts",
+  "src/WorktreeManager.ts",
+  "src/sandboxes/docker.ts",
+  "src/sandboxes/bwrap.ts",
+  "cloudflare-bridge/src/index.ts",
+].map((path) => sandcastleModules.find((entry) => entry.path === path)).filter(
+  (entry): entry is NonNullable<typeof entry> => Boolean(entry),
+);
+
+const FAQ = [
+  {
+    q: "What is Sandcastle?",
+    a: "Sandcastle is a TypeScript toolkit that orchestrates AI coding agents inside isolated sandbox environments, managing the lifecycle of sandboxes, branches, prompts and iterations.",
+  },
+  {
+    q: "Which agents does Sandcastle support?",
+    a: "Claude Code, Codex, Copilot, Cursor, OpenCode, Pi and Mistral Vibe, each with a provider guide in the docs.",
+  },
+  {
+    q: "Which sandboxes can Sandcastle run in?",
+    a: "Docker, Podman, Bubblewrap on Linux, Seatbelt on macOS, E2B, Modal, Sprites, Vercel Sandbox, Daytona, Cloudflare Sandboxes, or no sandbox at all.",
+  },
+  {
+    q: "Is Sandcastle free to use?",
+    a: "Yes. Sandcastle is MIT licensed, so you can read, copy, adapt and redistribute it with attribution to Matt Pocock and contributors.",
+  },
+];
+
+const indexablePages = sandcastleManifest.entries.filter((entry) => entry.url && entry.indexable);
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: HUB_TITLE,
+    url: `${SITE_URL}/sandcastle/`,
+    description: HUB_DESCRIPTION,
+    isPartOf: { "@type": "WebSite", name: "AgentSkillsmd.Online", url: `${SITE_URL}/` },
+    mainEntity: {
+      "@type": "ItemList",
+      name: "Sandcastle pages",
+      numberOfItems: indexablePages.length,
+      itemListElement: indexablePages.map((entry, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: entry.title,
+        url: `${SITE_URL}${entry.url}`,
+      })),
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Directory", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Sandcastle", item: `${SITE_URL}/sandcastle/` },
+    ],
+  },
+];
+
+const docLinkClass =
+  "group flex items-baseline justify-between gap-2 border-b border-line/70 py-1.5 text-[13px] text-muted transition-colors hover:text-accent";
+---
+
+<BaseLayout title={HUB_TITLE} description={HUB_DESCRIPTION} jsonLd={jsonLd} hideRepoLink fullTitle>
+  <div class="border-b border-line">
+    <div class="container-page flex items-center gap-1.5 py-2.5 font-mono text-[11px] text-muted">
+      <a href="/" class="transition-colors hover:text-accent">Directory</a>
+      <span aria-hidden="true">/</span><span class="text-ink">Sandcastle</span>
+    </div>
+  </div>
+
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="dot-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="container-page relative py-8 sm:py-10">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11px] text-muted">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2 py-0.5">
+          <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>MIT SOURCE
+        </span>
+        <span>{docCount} docs</span>
+        <span aria-hidden="true">·</span>
+        <span>{skillCount} skill files</span>
+        <span aria-hidden="true">·</span>
+        <span>{moduleCount} key modules</span>
+        <span aria-hidden="true">·</span>
+        <span>{stats.layer3Listed} archived files</span>
+      </div>
+
+      <h1 class="mt-4 max-w-4xl text-pretty text-3xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl">
+        Sandcastle: <span class="font-mono text-accent">agent skills</span>, docs and modules
+      </h1>
+      <p class="mt-3 max-w-3xl text-pretty text-sm leading-relaxed text-muted sm:text-[15px]">
+        Sandcastle is a TypeScript toolkit that runs coding agents inside isolated sandboxes, managing
+        sandboxes, worktrees, branches, prompts and iterations. This hub re-hosts its
+        <span class="font-mono text-ink">SKILL.md</span> files, user guides, contributor docs and the
+        modules worth reading first, as one browsable section.
+      </p>
+      <p class="mt-4 inline-flex items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] text-muted">
+        <Icon name="scale" size={12} />
+        Sandcastle is MIT licensed · © Matt Pocock and contributors
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2">
+        <a href="/sandcastle/docs/" class="inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3 font-mono text-[12px] font-medium text-accent-contrast transition-opacity hover:opacity-90">
+          Browse the docs <Icon name="arrowRight" size={12} />
+        </a>
+        <a href="/sandcastle/modules/" class="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 font-mono text-[12px] text-ink transition-colors hover:border-accent hover:bg-accent-soft">
+          Key modules
+        </a>
+        <a href="/sandcastle/source/" class="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 font-mono text-[12px] text-muted transition-colors hover:border-accent hover:text-ink">
+          Source archive
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page border-b border-line py-7 sm:py-8">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h2 class="text-lg font-semibold tracking-tight">Start here</h2>
+      <span class="font-mono text-[11px] text-muted">{sandcastlePageCount()} pages in this section</span>
+    </div>
+    <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      {startHere.map((entry) => (
+        <a href={entry.url} class="group rounded-lg border border-line bg-surface p-3.5 transition-colors hover:border-accent hover:bg-surface-2/60">
+          <span class="font-mono text-[10px] uppercase tracking-wide text-muted">{entry.kind === "skill" ? "skill" : entry.kind === "module" ? "module" : "docs"}</span>
+          <span class="mt-0.5 block text-[14px] font-semibold leading-tight tracking-[-0.01em] transition-colors group-hover:text-accent">{entry.title}</span>
+          <span class="mt-1 line-clamp-2 block text-[12px] leading-snug text-muted">
+            {entry.description ?? sandcastleEditorialFor(entry)?.summary ?? entry.path}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-page border-b border-line py-7 sm:py-8">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h2 class="text-lg font-semibold tracking-tight">Skills</h2>
+      <a href="/sandcastle/skills/verify/" class="font-mono text-[11px] text-muted transition-colors hover:text-accent">{skillCount} SKILL.md files →</a>
+    </div>
+    <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+      {sandcastleSkills.slice(0, 4).map((entry) => (
+        <a href={entry.url} class="group rounded-lg border border-line bg-surface p-3.5 transition-colors hover:border-accent hover:bg-surface-2/60">
+          <span class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wide text-muted">
+            <span>{entry.path.replace("sandcastle-main/", "")}</span>
+            <span>skill</span>
+          </span>
+          <span class="mt-1 block text-[14px] font-semibold leading-tight transition-colors group-hover:text-accent">{entry.title}</span>
+          <span class="mt-1 line-clamp-2 block text-[12px] leading-snug text-muted">{entry.description ?? "SKILL.md"}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {sandcastleDocGroups.map((group) => (
+    <section class="container-page border-b border-line py-7 sm:py-8">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <h2 class="text-lg font-semibold tracking-tight">{group.title}</h2>
+        <span class="font-mono text-[11px] text-muted">{group.entries.length} pages</span>
+      </div>
+      <ul class="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {group.entries.map((entry) => (
+          <li>
+            <a href={entry.url} class={docLinkClass}>
+              <span class="line-clamp-1">{entry.title}</span>
+              <span class="shrink-0 font-mono text-[10px] text-muted/70">docs</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {group.title === "Guides" && sandcastleManifest.docsToc?.offMenu.length ? (
+        <p class="mt-3 font-mono text-[11px] text-muted">
+          + {sandcastleManifest.docsToc.offMenu.length} agent × sandbox combinations in <a href="/sandcastle/docs/" class="text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent">the full docs index</a>
+        </p>
+      ) : null}
+    </section>
+  ))}
+
+  <section class="container-page border-b border-line py-7 sm:py-8">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h2 class="text-lg font-semibold tracking-tight">Architecture & contributor docs</h2>
+      <span class="font-mono text-[11px] text-muted">{architectureDocs.length} pages</span>
+    </div>
+    <ul class="mt-3 grid gap-x-8 sm:grid-cols-2">
+      {architectureDocs.map((entry) => (
+        <li>
+          <a href={entry.url} class={docLinkClass}>
+            <span class="line-clamp-1">{entry.title}</span>
+            <span class="shrink-0 font-mono text-[10px] text-muted/70">{entry.path.split("/")[1]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {sandcastleAgentDocs.length > 0 && (
+      <div class="mt-4 flex flex-wrap gap-1.5">
+        {sandcastleAgentDocs.map((entry) => (
+          <a href={entry.url} class="inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink">
+            <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>{entry.path}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="container-page border-b border-line py-7 sm:py-8">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h2 class="text-lg font-semibold tracking-tight">Key modules</h2>
+      <a href="/sandcastle/modules/" class="font-mono text-[11px] text-muted transition-colors hover:text-accent">All {moduleCount} modules →</a>
+    </div>
+    <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      {featuredModules.map((entry) => (
+        <a href={entry.url} class="group rounded-lg border border-line bg-surface p-3 transition-colors hover:border-accent hover:bg-surface-2/60">
+          <span class="font-mono text-[10px] text-muted">{entry.path}</span>
+          <span class="mt-1 block text-[14px] font-semibold leading-tight tracking-[-0.01em] transition-colors group-hover:text-accent">{entry.title}</span>
+          <span class="mt-1 line-clamp-2 block text-[12px] leading-snug text-muted">{sandcastleEditorialFor(entry)?.summary}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {researchDocs.length > 0 && (
+    <section class="container-page border-b border-line py-7 sm:py-8">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <h2 class="text-lg font-semibold tracking-tight">Research notes</h2>
+        <span class="font-mono text-[11px] text-muted">{researchDocs.length} pages</span>
+      </div>
+      <ul class="mt-3 grid gap-x-8 sm:grid-cols-2">
+        {researchDocs.map((entry) => (
+          <li>
+            <a href={entry.url} class={docLinkClass}>
+              <span class="line-clamp-1">{entry.title}</span>
+              <span class="shrink-0 font-mono text-[10px] text-muted/70">research</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="container-page border-b border-line py-7 sm:py-8">
+    <h2 class="text-lg font-semibold tracking-tight">Frequently asked</h2>
+    <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+      {FAQ.map((item) => (
+        <details class="group rounded-lg border border-line bg-surface p-3.5">
+          <summary class="cursor-pointer list-none text-[13px] font-semibold marker:hidden">
+            <span class="flex items-center justify-between gap-2">
+              {item.q}
+              <Icon name="chevronDown" size={13} class="shrink-0 text-muted transition-transform group-open:rotate-180" />
+            </span>
+          </summary>
+          <p class="mt-2 text-[13px] leading-relaxed text-muted">{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-page py-7 sm:py-8">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
+      <div class="max-w-2xl">
+        <h2 class="mono-label text-muted">Source archive</h2>
+        <p class="mt-1.5 text-[13px] leading-relaxed text-muted">
+          Tests, lockfiles, changesets, dotfiles and binaries are kept out of the index on purpose:
+          they are published as <span class="font-mono text-ink">noindex, follow</span> pages or listed
+          for provenance only, and never enter the sitemap.
+        </p>
+      </div>
+      <a href="/sandcastle/source/" class="inline-flex h-8 items-center gap-2 rounded-md border border-line bg-bg px-3 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink">
+        {stats.layer3Listed} archived files <Icon name="arrowRight" size={11} />
+      </a>
+    </div>
+  </section>
+</BaseLayout>

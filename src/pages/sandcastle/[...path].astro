@@ -1,0 +1,268 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import {
+  sandcastlePages,
+  sandcastleEditorialFor,
+  sandcastleRelatedLinks,
+  sandcastleIsIndexable,
+  sandcastleDocSection,
+  sandcastleSectionLabel,
+  type SandcastleEntry,
+} from "../../lib/sandcastle";
+import { renderSandcastleMarkdown } from "../../lib/sandcastle-markdown";
+import { sandcastleDescriptionFor, sandcastleTitleFor } from "../../lib/sandcastle-seo";
+import { sandcastleNoteFor } from "../../lib/sandcastle-context";
+import { extractHeadings } from "../../lib/markdown";
+import { SITE_URL } from "../../lib/seo";
+
+interface Props {
+  entry: SandcastleEntry;
+}
+
+export function getStaticPaths() {
+  return sandcastlePages.map((entry) => ({
+    params: { path: entry.url.replace(/^\/sandcastle\//, "").replace(/\/$/, "") },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const url = entry.url as string;
+const editorial = sandcastleEditorialFor(entry);
+const related = sandcastleRelatedLinks(entry);
+const indexable = sandcastleIsIndexable(entry);
+const note = sandcastleNoteFor(entry);
+const isSource = entry.layer === 3;
+const isMarkdown = entry.kind === "doc" || entry.kind === "skill" || entry.kind === "agent-doc";
+
+const kindLabel =
+  entry.kind === "doc" ? "Docs"
+  : entry.kind === "skill" ? "Skill"
+  : entry.kind === "agent-doc" ? "Agent file"
+  : entry.kind === "module" ? "Module"
+  : "Source archive";
+
+const title = isSource ? `${entry.path} · Sandcastle source` : sandcastleTitleFor(entry);
+
+const description = isSource
+  ? `${entry.path} in the Sandcastle source archive. Noindex, follow, and excluded from the sitemap.`
+  : sandcastleDescriptionFor(entry);
+
+const html = isMarkdown ? renderSandcastleMarkdown(entry.content ?? "", entry.path) : null;
+const headings = isMarkdown ? extractHeadings(entry.content ?? "") : [];
+
+const truncateNote =
+  isSource && entry.content && entry.bytes > new TextEncoder().encode(entry.content).length;
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const section = entry.kind === "doc" ? sandcastleDocSection(entry) : null;
+const crumbs = [
+  { name: "Directory", item: `${SITE_URL}/` },
+  { name: "Sandcastle", item: `${SITE_URL}/sandcastle/` },
+  ...(section ? [{ name: sandcastleSectionLabel(section), item: `${SITE_URL}/sandcastle/docs/` }] : []),
+  { name: entry.title, item: `${SITE_URL}${url}` },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.item,
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={!indexable}
+  robots={!indexable ? "noindex, follow" : undefined}
+  includeCanonical={indexable ? undefined : true}
+  hideRepoLink
+  fullTitle
+  ogType="article"
+>
+  <div class="border-b border-line">
+    <div class="container-page flex flex-wrap items-center gap-1.5 py-2.5 font-mono text-[11px] text-muted">
+      <a href="/" class="transition-colors hover:text-accent">Directory</a>
+      <span aria-hidden="true">/</span>
+      <a href="/sandcastle/" class="transition-colors hover:text-accent">Sandcastle</a>
+      {section && (
+        <>
+          <span aria-hidden="true">/</span>
+          <a href="/sandcastle/docs/" class="transition-colors hover:text-accent">{sandcastleSectionLabel(section)}</a>
+        </>
+      )}
+      <span aria-hidden="true">/</span>
+      <span class="truncate text-ink">{entry.title}</span>
+    </div>
+  </div>
+
+  <section class="border-b border-line bg-surface">
+    <div class="container-page py-6 sm:py-8">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
+        <span class={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 uppercase tracking-wide ${isSource ? "border-line bg-surface-2 text-muted" : "border-accent/25 bg-accent-soft text-accent"}`}>
+          <span class={`size-1.5 rounded-full ${isSource ? "bg-muted" : "bg-accent"}`} aria-hidden="true"></span>
+          Layer {entry.layer} · {kindLabel}
+        </span>
+        <span>{indexable ? "index, follow" : "noindex, follow"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{(entry.bytes / 1024).toFixed(1)} KB</span>
+        {entry.lines && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{entry.lines.toLocaleString("en")} lines</span>
+          </>
+        )}
+      </div>
+
+      <h1 class="mt-3 max-w-4xl text-pretty text-2xl font-semibold leading-[1.12] tracking-[-0.03em] sm:text-3xl">{entry.title}</h1>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-[15px]">
+        {description}
+      </p>
+      <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[12px] text-muted">
+        <span class="inline-flex items-center gap-1.5"><Icon name="terminal" size={12} /> sandcastle-main/{entry.path}</span>
+        {entry.kind === "module" && <span class="text-line-strong" aria-hidden="true">/</span>}
+        {entry.kind === "module" && <span>curated module page</span>}
+        {isSource && <span>not in sitemap</span>}
+      </div>
+    </div>
+  </section>
+
+  <div class="container-page grid gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10">
+    <article class="min-w-0">
+      {html && <div class="prose-skill" set:html={html} />}
+
+      {note && (
+        <div class="mt-6 max-w-3xl rounded-lg border border-line bg-surface p-4">
+          <h2 class="mono-label text-muted">{note.heading}</h2>
+          {note.paragraphs.map((paragraph) => (
+            <p class="mt-2 text-sm leading-relaxed text-muted sm:text-[15px]">{paragraph}</p>
+          ))}
+          {note.links.length > 0 && (
+            <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-[11px]">
+              {note.links.map((link) => (
+                <li><a href={link.href} class="text-accent underline decoration-accent/30 underline-offset-2 transition-colors hover:decoration-accent">{link.label}</a></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {entry.kind === "module" && (
+        <div class="max-w-3xl">
+          <h2 class="mono-label text-muted">Purpose</h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">{editorial?.summary}</p>
+
+          {editorial?.whenToUse && (
+            <>
+              <h2 class="mono-label mt-7 text-muted">When to use it</h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">{editorial.whenToUse}</p>
+            </>
+          )}
+
+          {related.length > 0 && (
+            <>
+              <h2 class="mono-label mt-7 text-muted">Related skills and docs</h2>
+              <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                {related.map((link) => (
+                  <li>
+                    <a href={link.href} class="group block rounded-md border border-line bg-surface p-2.5 transition-colors hover:border-accent">
+                      <span class="font-mono text-[10px] uppercase tracking-wide text-muted">{link.kind === "skill" ? "skill" : link.kind === "module" ? "module" : "docs"}</span>
+                      <span class="mt-0.5 block text-[13px] font-medium leading-tight transition-colors group-hover:text-accent">{link.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {entry.exports && entry.exports.length > 0 && (
+            <>
+              <h2 class="mono-label mt-7 text-muted">Exports</h2>
+              <ul class="mt-3 flex flex-wrap gap-1.5">
+                {entry.exports.map((name) => (
+                  <li class="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink">{name}</li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {entry.excerpt && (
+            <>
+              <h2 class="mono-label mt-7 text-muted">File header</h2>
+              <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface-2 p-4 font-mono text-[12px] leading-relaxed text-ink"><code>{entry.excerpt}</code></pre>
+            </>
+          )}
+        </div>
+      )}
+
+      {isSource && (
+        <div class="min-w-0">
+          <div class="mb-3 flex items-center justify-between gap-2 border-b border-line pb-2">
+            <h2 class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+              <Icon name="terminal" size={13} /> Source preview
+            </h2>
+            <span class="font-mono text-[10px] text-muted">noindex, follow</span>
+          </div>
+          {entry.content ? (
+            <>
+              <pre class="overflow-x-auto rounded-lg border border-line bg-surface-2 p-4 font-mono text-[12px] leading-relaxed text-ink"><code>{escapeHtml(entry.content)}</code></pre>
+              {truncateNote && (
+                <p class="mt-2 font-mono text-[11px] text-muted">Preview truncated at 24 KB. The full file stays in the source archive and is never indexed.</p>
+              )}
+            </>
+          ) : (
+            <p class="rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+              {entry.binaryNote ?? "This file is listed for provenance only and is not rendered."}
+            </p>
+          )}
+        </div>
+      )}
+    </article>
+
+    <aside class="space-y-6 lg:sticky lg:top-20 lg:self-start">
+      {headings.length > 0 && (
+        <nav aria-label="On this page">
+          <h2 class="mono-label border-b border-line pb-2 text-muted">On this page</h2>
+          <ul class="mt-2 space-y-1.5 text-[12px]">
+            {headings.map((heading) => (
+              <li class={heading.level === 3 ? "pl-3" : ""}>
+                <a href={`#${heading.id}`} class="line-clamp-1 text-muted transition-colors hover:text-accent">{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <div>
+        <h2 class="mono-label border-b border-line pb-2 text-muted">At a glance</h2>
+        <dl class="mt-2 space-y-1.5 font-mono text-[11px]">
+          <div class="flex justify-between gap-3"><dt class="text-muted">Layer</dt><dd>{entry.layer}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted">Kind</dt><dd>{kindLabel}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted">Indexable</dt><dd>{indexable ? "Yes" : "No"}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted">Bytes</dt><dd>{entry.bytes.toLocaleString("en")}</dd></div>
+          {entry.lines && <div class="flex justify-between gap-3"><dt class="text-muted">Lines</dt><dd>{entry.lines.toLocaleString("en")}</dd></div>}
+        </dl>
+        <p class="mt-2 break-all font-mono text-[10px] leading-relaxed text-muted">sandcastle-main/{entry.path}</p>
+      </div>
+
+      <div>
+        <h2 class="mono-label border-b border-line pb-2 text-muted">Keep browsing</h2>
+        <ul class="mt-2 space-y-1.5 text-[12px]">
+          <li><a href="/sandcastle/" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"><Icon name="arrowRight" size={11} /> Sandcastle hub</a></li>
+          <li><a href="/sandcastle/docs/" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"><Icon name="arrowRight" size={11} /> All docs</a></li>
+          <li><a href="/sandcastle/modules/" class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"><Icon name="arrowRight" size={11} /> Key modules</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

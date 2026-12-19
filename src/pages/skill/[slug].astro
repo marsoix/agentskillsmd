@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import { getCategoryByName, CATEGORIES } from "../../lib/categories";
+import { sandcastleRelatedFor } from "../../lib/sandcastle-related";
 import {
   allSkills,
   categorySlug,
@@ -30,6 +31,7 @@ const category = getCategoryByName(skill.category);
 const seo = getSkillSeo(skill.slug);
 const metaDescription = seo?.description ?? skill.description;
 const lead = seo?.lead ?? skill.description;
+const sandcastleRelated = sandcastleRelatedFor(skill.slug);
 const html = renderSkillMarkdown(skill.content);
 const headings = extractHeadings(skill.content);
 const others = CATEGORIES.filter((item) => item.slug !== category?.slug).slice(0, 4);
@@ -238,6 +240,25 @@ const title = seo?.title ?? `${skill.name} · SKILL.md`;
             </ul>
             <a href={`/category/${categorySlug(skill.category)}/`} class="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] text-muted transition-colors hover:text-accent">
               Browse all {skill.category} skills <Icon name="arrowRight" size={11} />
+            </a>
+          </div>
+        )}
+
+        {sandcastleRelated && (
+          <div>
+            <h2 class="mono-label text-muted">Related · Sandcastle</h2>
+            <p class="mt-2 text-[12px] leading-relaxed text-muted">{sandcastleRelated.note}</p>
+            <ul class="mt-2 space-y-1.5">
+              {sandcastleRelated.links.map((link) => (
+                <li>
+                  <a href={link.href} class="inline-flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-accent">
+                    <Icon name="arrowRight" size={11} /> {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href="/sandcastle/" class="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] text-muted transition-colors hover:text-accent">
+              Sandcastle hub <Icon name="arrowRight" size={11} />
             </a>
           </div>
         )}

@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs",
-    "fetch:skills": "node --env-file-if-exists=.env scripts/fetch-skills.mjs"
+    "fetch:skills": "node --env-file-if-exists=.env scripts/fetch-skills.mjs",
+    "sync:sandcastle": "node scripts/sync-sandcastle.mjs"
   },
   "engines": {
     "node": ">=22"

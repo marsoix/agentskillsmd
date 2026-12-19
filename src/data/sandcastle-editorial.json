@@ -1,0 +1,147 @@
+{
+  "src/index.ts": {
+    "summary": "The package's public entry point: it re-exports run(), interactive(), createSandbox(), createWorktree() and the option types that go with them.",
+    "whenToUse": "Start here when you want the whole public surface in one place before opening an implementation file.",
+    "relatedDocs": ["docs/guide/quick-start.md", "docs/guide/run.md", "docs/guide/create-sandbox.md"],
+    "relatedModules": ["src/run.ts", "src/createSandbox.ts", "src/createWorktree.ts"]
+  },
+  "src/run.ts": {
+    "summary": "Implements run(), the one-shot API: it resolves the working directory and prompt, prechecks resume and fork requests, wires the display, then hands the iteration loop to the Orchestrator.",
+    "whenToUse": "Use this when you need to know exactly what run() does before an agent starts, or which preconditions can stop a run early.",
+    "relatedDocs": ["docs/guide/run.md", "docs/guide/pieces-of-a-run.md", "docs/guide/prompts.md"],
+    "relatedModules": ["src/Orchestrator.ts", "src/AgentProvider.ts"]
+  },
+  "src/createSandbox.ts": {
+    "summary": "Implements createSandbox(), the reusable-sandbox API: one sandbox, many runs, with environment resolution, prompt arguments and streamed agent output.",
+    "whenToUse": "Reach for it when a workflow runs several prompts against the same sandbox instead of starting a fresh one per run.",
+    "relatedDocs": ["docs/guide/create-sandbox.md", "docs/guide/beyond-run.md"],
+    "relatedModules": ["src/Orchestrator.ts", "src/sandboxService.ts"]
+  },
+  "src/createWorktree.ts": {
+    "summary": "Implements createWorktree(), which prepares a git-worktree-backed sandbox: prompt preprocessing, git mount resolution and the sandbox handle the caller reuses.",
+    "whenToUse": "Use it when you want a worktree to outlive a single run, or need to understand how branch strategies get their working directory.",
+    "relatedDocs": ["docs/guide/create-worktree.md", "docs/guide/where-commits-land.md"],
+    "relatedModules": ["src/WorktreeManager.ts", "src/BranchStrategy.ts"]
+  },
+  "src/Orchestrator.ts": {
+    "summary": "The iteration loop: it starts the agent, streams events, enforces idle and task timeouts, captures the session, and closes the sandbox lifecycle around each run.",
+    "whenToUse": "Read it when a run hangs, stops early, loses its session, or you need to understand how iterations and completion signals interact.",
+    "relatedDocs": ["docs/guide/loops-tasks-and-timeouts.md", "docs/guide/sessions-and-structured-output.md", "docs/guide/run-logs.md"],
+    "relatedModules": ["src/run.ts", "src/SandboxProvider.ts"]
+  },
+  "src/SandboxProvider.ts": {
+    "summary": "Defines the pluggable sandbox-provider interface and the factories for bind-mount and isolated sandboxes; Sandcastle itself handles worktrees, git mounts and commit extraction.",
+    "whenToUse": "Start here to write a community sandbox provider or to understand what a provider is responsible for.",
+    "relatedDocs": ["docs/guide/sandbox-provider-api.md", "docs/guide/sandbox-providers.md", "docs/guide/community-providers.md"],
+    "relatedModules": ["src/sandboxes/docker.ts", "src/sandboxes/bwrap.ts"]
+  },
+  "src/AgentProvider.ts": {
+    "summary": "The agent-provider interface and its helpers: building each agent's command, parsing its stream, and moving session files between host and sandbox.",
+    "whenToUse": "Use it when adding an agent, debugging stream parsing, or following how a session is resumed.",
+    "relatedDocs": ["docs/guide/agent-provider-api.md", "docs/guide/agent-providers.md"],
+    "relatedModules": ["src/Orchestrator.ts", "src/SessionStore.ts"]
+  },
+  "src/BranchStrategy.ts": {
+    "summary": "The branch-strategy types that decide where a run's commits land: head, merge-to-head, an explicit branch, and the no-sandbox case.",
+    "whenToUse": "Read it before choosing a strategy or when commits ended up somewhere you did not expect.",
+    "relatedDocs": ["docs/guide/branch-strategy-types.md", "docs/guide/where-commits-land.md"],
+    "relatedModules": ["src/createWorktree.ts", "src/WorktreeManager.ts"]
+  },
+  "src/WorktreeManager.ts": {
+    "summary": "Creates, locks, records and removes git worktrees under .sandcastle/worktrees, including orphan cleanup, stale-lock pruning and path handling across platforms.",
+    "whenToUse": "Use it when worktrees pile up, a lock blocks a run, or you need to know where an agent's checkout actually lives.",
+    "relatedDocs": ["docs/guide/where-commits-land.md", "docs/guide/create-worktree.md"],
+    "relatedModules": ["src/createWorktree.ts", "src/BranchStrategy.ts"]
+  },
+  "src/SessionStore.ts": {
+    "summary": "Session JSONL transfer primitives: locate an agent's session on the host, rewrite its cwd paths, and copy it into the sandbox so a run can resume.",
+    "whenToUse": "Read it when resume fails, a session file cannot be found, or you are adding session support for a new agent.",
+    "relatedDocs": ["docs/guide/session-api.md", "docs/guide/sessions-and-structured-output.md"],
+    "relatedModules": ["src/AgentProvider.ts"]
+  },
+  "src/InitService.ts": {
+    "summary": "The scaffolder behind sandcastle init: it writes the config directory, template files, .gitignore and setup prompt, and checks that bwrap or Seatbelt can actually run here.",
+    "whenToUse": "Use it when init output is wrong or missing, or to see which files a fresh project gets.",
+    "relatedDocs": ["docs/guide/quick-start.md", "docs/guide/config-directory.md", "docs/guide/cli.md"],
+    "relatedModules": ["src/templates.ts", "src/cli.ts"]
+  },
+  "src/sandboxService.ts": {
+    "summary": "The internal SandboxService: exec and copy helpers over a sandbox handle, returning stdout, stderr and an exit code.",
+    "whenToUse": "Read it when you need the shared plumbing every provider uses rather than one provider's implementation.",
+    "relatedDocs": ["docs/guide/sandbox-provider-api.md", "docs/guide/kinds-of-sandbox.md"],
+    "relatedModules": ["src/SandboxProvider.ts", "src/sandboxes/docker.ts"]
+  },
+  "src/templates.ts": {
+    "summary": "The bundled init templates (blank, simple loop, sequential reviewer, parallel planner) plus the skeleton prompt every scaffold starts from.",
+    "whenToUse": "Use it to see what a template generates before you run init, or to add a new starter workflow.",
+    "relatedDocs": ["docs/guide/quick-start.md", "docs/guide/loops-tasks-and-timeouts.md"],
+    "relatedModules": ["src/InitService.ts"]
+  },
+  "src/cli.ts": {
+    "summary": "The sandcastle CLI: init, run, interactive, image commands and provider or template listings, built with @effect/cli.",
+    "whenToUse": "Read it when a flag behaves unexpectedly or you want to know which command maps to which API.",
+    "relatedDocs": ["docs/guide/cli.md", "docs/guide/quick-start.md"],
+    "relatedModules": ["src/InitService.ts", "src/run.ts"]
+  },
+  "src/sandboxes/docker.ts": {
+    "summary": "The Docker sandbox provider: it wraps DockerLifecycle into a bind-mount SandboxProvider.",
+    "whenToUse": "Use it as the reference implementation when writing another container-based provider.",
+    "relatedDocs": ["docs/guide/sandboxes-docker.md", "docs/guide/guide-docker.md", "docs/guide/sandbox-providers.md"],
+    "relatedModules": ["src/SandboxProvider.ts", "src/sandboxService.ts"]
+  },
+  "src/sandboxes/bwrap.ts": {
+    "summary": "The Bubblewrap native sandbox provider for Linux and WSL2: read-only system dirs, a private home and tmp, no image and no daemon.",
+    "whenToUse": "Use it to understand the lightest Linux isolation or to debug a bwrap preflight failure.",
+    "relatedDocs": ["docs/guide/sandboxes-bwrap.md", "docs/guide/guide-bwrap.md", "docs/guide/kinds-of-sandbox.md"],
+    "relatedModules": ["src/SandboxProvider.ts", "src/sandboxService.ts"]
+  },
+  "src/sandboxes/seatbelt.ts": {
+    "summary": "The macOS Seatbelt provider: every exec runs under sandbox-exec with a deny-by-default profile, a private home and tmp, and the host toolchain.",
+    "whenToUse": "Read it when running Sandcastle on macOS or when a Seatbelt profile denies something it should allow.",
+    "relatedDocs": ["docs/guide/sandboxes-seatbelt.md", "docs/guide/guide-seatbelt.md", "docs/guide/kinds-of-sandbox.md"],
+    "relatedModules": ["src/SandboxProvider.ts", "src/sandboxService.ts"]
+  },
+  "src/sandboxes/cloudflare.ts": {
+    "summary": "The Cloudflare Sandboxes isolated provider: it talks HTTP to the Sandcastle bridge Worker, which runs each sandbox as a Durable Object and Container.",
+    "whenToUse": "Use it when wiring the bridge or debugging file sync and exec against a remote sandbox.",
+    "relatedDocs": ["docs/guide/sandboxes-cloudflare.md", "docs/guide/guide-cloudflare.md"],
+    "relatedModules": ["cloudflare-bridge/src/index.ts", "cloudflare-bridge/src/sandbox.ts"]
+  },
+  "cloudflare-bridge/src/index.ts": {
+    "summary": "The bridge Worker: it authenticates requests and routes them to one Durable Object per sandbox, exposing a small HTTP protocol over the container.",
+    "whenToUse": "Start here when deploying or extending the bridge that the Cloudflare provider talks to.",
+    "relatedDocs": ["docs/guide/guide-cloudflare.md", "docs/guide/sandboxes-cloudflare.md"],
+    "relatedModules": ["cloudflare-bridge/src/auth.ts", "cloudflare-bridge/src/sandbox.ts"]
+  },
+  "cloudflare-bridge/src/auth.ts": {
+    "summary": "Bearer-token auth for the bridge: SHA-256 digests of the expected and given token are compared in constant time, and every route but /health requires it.",
+    "whenToUse": "Read it when a bridge request returns unauthorized, or before changing how the bridge token is checked.",
+    "relatedDocs": ["docs/guide/guide-cloudflare.md"],
+    "relatedModules": ["cloudflare-bridge/src/index.ts"]
+  },
+  "cloudflare-bridge/src/exec.ts": {
+    "summary": "Detached command execution for the bridge: output goes to files so a command outlives its request, events tail stdout from a byte offset, and idle streams heartbeat.",
+    "whenToUse": "Use it when exec output is truncated, a reconnect loses lines, or you need to understand the bridge's file layout under /tmp.",
+    "relatedDocs": ["docs/guide/guide-cloudflare.md"],
+    "relatedModules": ["cloudflare-bridge/src/sandbox.ts"]
+  },
+  "cloudflare-bridge/src/sandbox.ts": {
+    "summary": "The Durable Object behind each sandbox: it starts and stops the container, runs commands inside it, moves files in and out, and destroys it.",
+    "whenToUse": "Read it when sandbox lifecycle, file transfer or cleanup misbehaves on the Cloudflare provider.",
+    "relatedDocs": ["docs/guide/guide-cloudflare.md"],
+    "relatedModules": ["cloudflare-bridge/src/exec.ts", "cloudflare-bridge/src/index.ts"]
+  },
+  "scripts/docs-urls.ts": {
+    "summary": "Regenerates docs/guide/urls.json from the docs tree while preserving redirects and aliases; its test fails when the committed list is stale or a URL has no home.",
+    "whenToUse": "Use it when adding, renaming or removing a docs page and you need the published URL list to stay honest.",
+    "relatedDocs": ["docs/agents/releasing.md"],
+    "relatedSkills": [".agents/skills/verify/SKILL.md"],
+    "relatedModules": ["scripts/entry-points.ts"]
+  },
+  "scripts/entry-points.ts": {
+    "summary": "Checks that the three entry-point lists (package.json exports, tsup entries and the dependency-cruiser pattern) stay in sync; its test runs the check over the real files.",
+    "whenToUse": "Read it after adding a sandbox provider or export, when one of the three lists may have been missed.",
+    "relatedDocs": ["docs/guide/sandbox-providers.md", "docs/guide/community-providers.md"],
+    "relatedModules": ["src/SandboxProvider.ts", "scripts/docs-urls.ts"]
+  }
+}

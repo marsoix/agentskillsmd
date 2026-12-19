@@ -11,8 +11,14 @@ interface Props {
   ogType?: "website" | "article";
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  /** Override the robots meta content, e.g. "noindex, follow". */
+  robots?: string;
+  /** Keep the self-referencing canonical even when noindex is set. Defaults to !noindex. */
+  includeCanonical?: boolean;
   /** Use `title` exactly as given instead of appending the site name. */
   fullTitle?: boolean;
+  /** Omit the project repository link from the footer (Sandcastle pages). */
+  hideRepoLink?: boolean;
 }
 
 const {
@@ -22,11 +28,15 @@ const {
   ogType = "website",
   jsonLd,
   noindex = false,
+  robots,
+  includeCanonical = !noindex,
   fullTitle = false,
+  hideRepoLink = false,
 } = Astro.props;
 
 const pageTitle = fullTitle || title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
-const canonical = noindex ? null : canonicalUrl(Astro.url.pathname);
+const canonical = includeCanonical ? canonicalUrl(Astro.url.pathname) : null;
+const robotsContent = robots ?? (noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
 const ogImage = new URL(image, SITE_URL).href;
 const pageDescription = metaDescription(description);
 const blocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -41,7 +51,7 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u00
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
+    <meta name="robots" content={robotsContent} />
     <meta name="generator" content={Astro.generator} />
 
     <meta name="theme-color" content="#f6f6f1" media="(prefers-color-scheme: light)" />
@@ -97,6 +107,6 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u00
     <main id="main" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer hideRepoLink={hideRepoLink} />
   </body>
 </html>

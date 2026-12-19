@@ -3,6 +3,12 @@ import Icon from "./Icon.astro";
 import { CATEGORIES } from "../lib/categories";
 import { allSkills, lastUpdated, repoCount } from "../lib/skills";
 
+interface Props {
+  /** Sandcastle pages must not link out to the source repository. */
+  hideRepoLink?: boolean;
+}
+
+const { hideRepoLink = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -44,11 +50,13 @@ const year = new Date().getFullYear();
         <li><a href="/submit/" class="text-muted transition-colors hover:text-accent">Submit a skill</a></li>
         <li><a href="/privacy/" class="text-muted transition-colors hover:text-accent">Privacy Policy</a></li>
         <li><a href="/terms/" class="text-muted transition-colors hover:text-accent">Terms of Use</a></li>
-        <li>
-          <a href="https://github.com/marsoix/agentskillsmd" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-muted transition-colors hover:text-accent">
-            GitHub <Icon name="external" size={11} />
-          </a>
-        </li>
+        {!hideRepoLink && (
+          <li>
+            <a href="https://github.com/marsoix/agentskillsmd" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-muted transition-colors hover:text-accent">
+              GitHub <Icon name="external" size={11} />
+            </a>
+          </li>
+        )}
       </ul>
     </div>
 
